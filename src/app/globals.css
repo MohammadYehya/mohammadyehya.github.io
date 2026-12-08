@@ -5,3 +5,184 @@
   :root {
     --radius: 0.5rem}
 }
+/* Parts of an opened skill card fade in once it has grown */
+@keyframes skill-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes skill-fade {
+  from {
+    opacity: 0;
+  }
+}
+.skill-reveal {
+  animation: skill-reveal 300ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skill-reveal {
+    animation-name: skill-fade;
+  }
+}
+
+/* The picture at the top of a skill card. Its layout is worked out for a box
+   400 wide, so sizes are in 400ths of the box (--u), capped so the labels
+   don't grow past 13px on very wide screens */
+.skill-depth {
+  container-type: inline-size;
+}
+.depth-pill {
+  --u: min(0.25cqw, 1.0833px);
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  height: calc(22 * var(--u));
+  padding: 0 calc(9 * var(--u));
+  font-size: calc(12 * var(--u));
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: 9999px;
+  border: 1px dashed theme("colors.neutral.300");
+  background: theme("colors.white");
+  color: theme("colors.neutral.500");
+}
+.depth-pill[data-used] {
+  border: 1px solid theme("colors.neutral.600");
+  color: theme("colors.neutral.900");
+}
+.depth-line {
+  stroke: theme("colors.neutral.200");
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+.depth-line[data-used] {
+  stroke: theme("colors.neutral.400");
+  stroke-dasharray: none;
+}
+/* The steps reached, in the middle of the picture, sized like the pills */
+.depth-trail {
+  --u: min(0.25cqw, 1.0833px);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: calc(44 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(5 * var(--u));
+  border: 1.5px solid theme("colors.neutral.900");
+  border-radius: calc(12 * var(--u));
+  background: theme("colors.white");
+}
+.depth-trail-row {
+  display: flex;
+  align-items: center;
+}
+.depth-trail-link {
+  width: calc(4 * var(--u));
+  height: 1px;
+  margin: 0 calc(1.5 * var(--u));
+  background: theme("colors.neutral.300");
+}
+.depth-step {
+  position: relative;
+  display: flex;
+  color: theme("colors.neutral.400");
+}
+.depth-step[data-now] {
+  color: theme("colors.neutral.900");
+}
+.depth-step-icon {
+  width: calc(15 * var(--u));
+  height: calc(15 * var(--u));
+}
+.depth-trail-name {
+  font-size: calc(10.5 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: theme("colors.neutral.900");
+}
+/* Which step a symbol is, on hover */
+.depth-tip {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: theme("colors.neutral.900");
+  color: theme("colors.white");
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.depth-step:hover .depth-tip {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .depth-tip {
+    transition: none;
+  }
+}
+.depth-chips {
+  display: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.depth-chip {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  border: 1px dashed theme("colors.neutral.300");
+  color: theme("colors.neutral.500");
+}
+.depth-chip[data-used] {
+  border: 1px solid theme("colors.neutral.600");
+  color: theme("colors.neutral.900");
+}
+/* The small steps by the level line, only on a narrow screen. No name, as
+   the line says it, and labels open to the right so they stay on screen */
+.depth-level .depth-trail {
+  --u: 1px;
+  position: static;
+  transform: none;
+  display: none;
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 9px;
+}
+.depth-level .depth-trail-name {
+  display: none;
+}
+.depth-level .depth-tip {
+  left: -4px;
+  transform: none;
+}
+/* Too narrow for the labels: the box goes, the steps sit small by the level
+   line, and the parts show as a row under it */
+@container (max-width: 339.98px) {
+  .depth-box {
+    display: none;
+  }
+  .depth-level .depth-trail {
+    display: flex;
+  }
+  .depth-level {
+    margin-top: 0;
+  }
+  .depth-chips {
+    display: flex;
+  }
+}
