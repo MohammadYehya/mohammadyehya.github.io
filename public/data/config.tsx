@@ -2880,53 +2880,94 @@ export const MyExperiences = {
   name: "Experience",
   icon: <BriefcaseBusiness className="scale-[60%]" />,
   href: "/Experience",
+  // Each job's tile shows its headline, which names everything I did there.
+  // Its card shows the points, with the bold part picked out. A job that was
+  // all one project shows that project's picture (project); where I did
+  // several things, the point that names a project links to its card
+  // instead (project on the point). The skills are the ones the points
+  // name, then the ones in tech. brand is the company's colour, from its
+  // logo, drawn across the top of its card
   content: [
     {
       logo: "/data/logos/SystemsLimited.svg",
+      // Only a wordmark, so it gets a wider box than the square logos
+      wideLogo: true,
       title: "Systems Limited",
+      brand: "#F26223",
       positions: ["Associate Consultant MTO"],
       location: "Karachi, Pakistan",
       dates: ["Jul 2025", "Aug 2026"],
       // endDate: "Present",
-      desc: ["Contributed to RFPAnalyzer, an AI-driven platform that automates and enhances the analysis of Requests for Proposals (RFPs). My work involved designing and refining AI workflows for document understanding, supporting data processing and automation pipelines, and collaborating closely with product and engineering teams to improve accuracy, scalability, and user experience. Architected its 6-agent LangGraph system, cutting manual proposal writing from about 40 hours to under 8. For Mashreq Bank, engineered a chequebook tracking service in Java/Spring Boot handling 500+ requests a day, and automated CI/CD pipelines across business units, cutting manual deployment overhead by 40%."],
-      tech: ["Azure"],
+      headline: "Proposals in 8 hours instead of 40, a bank service handling 500+ requests a day, 40% less manual deployment",
+      points: [
+        { text: "Architected RFPAnalyzer's 6-agent LangGraph system. Writing a proposal went from about 40 hours to under 8.", bold: "about 40 hours to under 8", project: "RFPAnalyzer" },
+        { text: "Built chequebook tracking for Mashreq Bank in Java and Spring Boot, handling 500+ requests a day.", bold: "500+ requests a day" },
+        { text: "Automated CI/CD pipelines across business units, cutting manual deployment work by 40%.", bold: "40%" },
+      ],
+      tech: ["FastAPI", "Azure"],
     },
     {
       logo: "/data/logos/imperiumdynamics.png",
       title: "Imperium Dynamics",
+      brand: "#8B2FE6",
       positions: ["Software Engineer Intern"],
       location: "Karachi, Pakistan",
       dates: ["Apr 2025", "Jun 2025"],
       // endDate: "Jun 2025",
-      desc: ["Contributed to the design and implementation of solutions leveraging Microsoft Power Platform and Dynamics 365 CRM which involved developing custom applications, automating business processes, and enhancing customer relationship management capabilities to streamline operations and improve user experience. Wrote C# plugins for Microsoft Dataverse and integrated Dynamics 365 with third-party APIs, cutting manual data entry by about 60% with records syncing every 15 minutes."],
+      headline: "About 60% less manual data entry, with records syncing every 15 minutes",
+      points: [
+        { text: "Helped build custom apps and automate business processes on Power Platform and Dynamics 365 CRM." },
+        { text: "Wrote C# plugins for Dataverse and connected Dynamics 365 to outside APIs, syncing records every 15 minutes.", bold: "every 15 minutes" },
+        { text: "Cut manual data entry by about 60%.", bold: "about 60%" },
+      ],
       tech: ["Power Apps", "Power Automate", "Power Pages", "PowerFX", "Power Bi", "Dataverse"],
     },
     {
       logo: "/data/logos/toyotaimc.png",
       title: "Toyota Indus Motor Company",
+      brand: "#E0001A",
       positions: ["Full Stack ML Engineer (Project Collaboration)"],
       location: "Karachi, Pakistan",
       dates: ["Oct 2024", "May 2025"],
       // endDate: "May 2025",
-      desc: ["Developed a computer vision-based anomaly detection system with PyTorch and a real-time monitoring dashboard. Built an AI-powered sequence verification system to ensure correct assembly steps, reducing errors and improving efficiency. This minimized defects, optimized production, and enhanced Toyota's cost-effectiveness. The system reached 98.7% accuracy at 30 FPS across up to 9 camera feeds."],
+      headline: "Sealant checks 98.7% accurate at 30 FPS, across up to 9 camera feeds",
+      points: [
+        { text: "Built a computer vision system in PyTorch that finds faults, with a live monitoring dashboard." },
+        { text: "It reached 98.7% accuracy at 30 FPS across up to 9 camera feeds.", bold: "98.7% accuracy at 30 FPS" },
+        { text: "Added an AI check that makes sure assembly steps happen in the right order." },
+      ],
+      project: "Sealant Detection Interface",
+      tech: ["NextJS", "FastAPI"],
     },
     {
       logo: "/data/logos/eyeconai.png",
       title: "EyeconAI",
+      brand: "#2F9FE8",
       positions: ["Intern ML Engineer"],
       location: "Karachi, Pakistan",
       dates: ["Jun 2024", "Sep 2024"],
       // endDate: "Sep 2024",
-      desc: ["Developed a production-ready, full-stack web application for EyeconAI using Next.js, Express.js, and FastAPI, integrating user authentication, API endpoints, and cloud deployment to ensure scalability as a SaaS product. Additionally, built and fine-tuned context-aware machine learning models with TensorFlow and PyTorch, enhancing real-time adaptability across different environments. The fine-tuned models were about 12% more accurate than the baseline."],
+      headline: "A full-stack web app built to scale as SaaS, and models about 12% more accurate",
+      points: [
+        { text: "Built a production-ready full-stack web app for EyeconAI in Next.js, Express.js and FastAPI, with sign-in, APIs and cloud deployment, made to scale as SaaS." },
+        { text: "Fine-tuned context-aware models in TensorFlow and PyTorch, about 12% more accurate than the baseline.", bold: "about 12% more accurate" },
+      ],
     },
     {
-      logo: "/data/logos/syslabai.svg",
+      // Just the symbol from its logo, as the wordmark is too small to read
+      // in a square
+      logo: "/data/logos/syslabai-mark.svg",
       title: "Syslab.ai",
+      brand: "#0D6CC1",
       positions: ["Research Assistant & Full Stack Machine Learning Engineer"],
       location: "Karachi, Pakistan",
       dates: ["Nov 2023", "Sep 2024"],
       // endDate: "Jun 2024",
-      desc: ["Expanded datasets using data augmentation techniques (rotation, scaling, noise addition) and preprocessing to improve AI model robustness and accuracy. Designed an intuitive Next.js and TailwindCSS-based dashboard for visualizing trends and evaluating model performance. Scaled the training data from 5,000 to 20,000+ samples, improving model robustness by about 15%, and the dashboard tracked 10+ metrics across 4 model variants, cutting analysis time by about 50%."],
+      headline: "Training data grown from 5,000 to 20,000+ samples, and a dashboard that halved analysis time",
+      points: [
+        { text: "Grew the training data from 5,000 to 20,000+ samples with data augmentation, making the models about 15% more robust.", bold: "5,000 to 20,000+ samples" },
+        { text: "Built a Next.js and TailwindCSS dashboard tracking 10+ metrics across 4 model variants, halving analysis time.", bold: "halving analysis time" },
+      ],
     },
   ],
 };

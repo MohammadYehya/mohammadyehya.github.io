@@ -25,12 +25,48 @@ export function summarise(projects: number, jobs: number): string {
   return parts.join(", ");
 }
 
-// "C" shouldn't match "C++" or "C#", and "Java" shouldn't match "Javascript"
-export function mentions(text: string, term: string): boolean {
+// Where a skill is first named in some text, or -1. "C" shouldn't match
+// "C++" or "C#", and "Java" shouldn't match "Javascript"
+export function firstMention(text: string, term: string): number {
   const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?<![A-Za-z0-9+#])${escaped}(?![A-Za-z0-9+#])`, "i").test(
-    text
+  return text.search(
+    new RegExp(`(?<![A-Za-z0-9+#])${escaped}(?![A-Za-z0-9+#])`, "i")
   );
+}
+
+export function mentions(text: string, term: string): boolean {
+  return firstMention(text, term) !== -1;
+}
+
+// Names in my job descriptions that are spelled differently from the skill
+export const aliases: Record<string, string[]> = {
+  NextJS: ["Next.js"],
+  ExpressJS: ["Express.js"],
+  NodeJS: ["Node.js"],
+};
+
+// The skills I used at a job: the ones its text names, in the order it names
+// them, then the ones in its tech list that the text doesn't. The skill
+// cards read this too, so the two pages always agree
+export function jobSkills(
+  job: { text: string; tech?: string[] },
+  skills: string[],
+  aliases: Record<string, string[]>
+): string[] {
+  const named = skills
+    .map((name) => {
+      const found = [name, ...(aliases[name] ?? [])]
+        .map((term) => firstMention(job.text, term))
+        .filter((at) => at !== -1);
+      return { name, at: found.length ? Math.min(...found) : -1 };
+    })
+    .filter((skill) => skill.at !== -1)
+    .sort((a, b) => a.at - b.at)
+    .map((skill) => skill.name);
+  const listed = (job.tech ?? []).filter(
+    (name) => skills.includes(name) && !named.includes(name)
+  );
+  return [...new Set([...named, ...listed])];
 }
 
 const MAX_RELATED = 6;
@@ -46,15 +82,13 @@ export function buildSkillLinks<
 ): Map<string, SkillLinks<P, J>> {
   const known = new Set(skills);
   const links = new Map<string, SkillLinks<P, J>>();
+  const used = new Map(
+    jobs.map((job) => [job, new Set(jobSkills(job, skills, aliases))])
+  );
 
   for (const name of skills) {
     const usedIn = projects.filter((project) => project.tech.includes(name));
-    const terms = [name, ...(aliases[name] ?? [])];
-    const workedAt = jobs.filter(
-      (job) =>
-        job.tech?.includes(name) ||
-        terms.some((term) => mentions(job.text, term))
-    );
+    const workedAt = jobs.filter((job) => used.get(job)!.has(name));
     if (usedIn.length === 0 && workedAt.length === 0) continue;
 
     const shared = new Map<string, number>();

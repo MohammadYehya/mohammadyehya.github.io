@@ -31,6 +31,10 @@ export const openCard =
 // scaled back while the card grows, so it has to wait). Plain CSS
 // animations, so the browser runs them without any script per frame
 export const REVEAL = 300;
+// For a part that has to be its own element, like a list item
+export const revealDelay = (order: number) => ({
+  animationDelay: `${REVEAL + order * 35}ms`,
+});
 export function Reveal({
   order,
   className = "",
@@ -44,7 +48,7 @@ export function Reveal({
   return (
     <div
       className={`skill-reveal ${className}`}
-      style={{ animationDelay: `${REVEAL + order * 35}ms` }}
+      style={revealDelay(order)}
       {...rest}
     >
       {children}
@@ -61,7 +65,7 @@ export function CardButtons({
   onStep,
 }: {
   name: string;
-  kind: "skill" | "project";
+  kind: "skill" | "project" | "job";
   steps?: Steps;
   onClose: () => void;
   onStep: (direction: "previous" | "next") => void;

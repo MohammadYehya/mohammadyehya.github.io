@@ -186,3 +186,418 @@
     display: flex;
   }
 }
+
+/* The line on the Experience page. Each job's dot sits on the line level
+   with its logo (37px down the tile), with a tick across to the tile. The
+   line is one piece under all the tiles, from the first dot to the last, so
+   it never breaks while a card opens or closes, and an open card covers it.
+   The grid places it, with the rows and ends worked out in
+   src/lib/timeline.ts. On a phone the line runs down the left, 16px from
+   the tiles */
+.timeline {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  row-gap: 16px;
+}
+.timeline > li {
+  position: relative;
+  grid-column: 2;
+  grid-row: var(--row-sm);
+}
+.timeline > li[data-open] {
+  grid-column: 1 / -1;
+}
+.timeline > .timeline-spine {
+  grid-column: 1;
+  grid-row: var(--line-narrow);
+  justify-self: start;
+  width: 1px;
+  height: auto;
+  margin: var(--line-narrow-top) 0 var(--line-narrow-bottom) 7.5px;
+  background: #d4d4d4;
+  pointer-events: none;
+}
+.timeline-rail {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.timeline-dot {
+  position: absolute;
+  top: 31.5px;
+  left: -21.5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  border: 3px solid #fff;
+  background: #171717;
+  box-shadow: 0 0 0 1px #d4d4d4;
+}
+.timeline-tick {
+  position: absolute;
+  top: 36.5px;
+  left: -10px;
+  width: 10px;
+  height: 1px;
+  background: #d4d4d4;
+}
+/* A tile coming back from its card gets its dot back once it's nearly in
+   place, rather than the dot waiting there for it */
+@keyframes timeline-back {
+  from {
+    opacity: 0;
+  }
+}
+.timeline-rail[data-back] {
+  animation: timeline-back 150ms ease-out 350ms backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline-rail[data-back] {
+    animation: none;
+  }
+}
+
+/* Marks from my education on the line (see Mark in ExperienceTile): a
+   hollow dot on the line with the words to its right, above the job. On a
+   phone a marked tile gets room above it and its mark sits in that room,
+   reaching to the right edge. The sizes come from MARK in timeline.ts */
+.timeline > li[data-marked] {
+  margin-top: var(--mark-space);
+}
+.timeline-mark {
+  position: absolute;
+  top: calc(-1 * var(--mark-narrow) - 9px);
+  left: -21.5px;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #737373;
+}
+.timeline > li[data-open] > .timeline-mark {
+  left: 2.5px;
+}
+.timeline-mark-dot {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin-top: 3.5px;
+  border-radius: 9999px;
+  border: 2px solid #a3a3a3;
+  background: #fff;
+}
+
+/* Following a skill (see ExperienceBoard): the jobs that didn't use it
+   fade, the skill's logo is ringed where it was used, and the tile it was
+   picked on says how many jobs used it. On a phone the words sit above the
+   logos, as there's no room beside them */
+.timeline > li > [data-job],
+.timeline > li > .timeline-rail {
+  transition: opacity 200ms ease;
+}
+.timeline > li[data-dim] > [data-job],
+.timeline > li[data-dim] > .timeline-rail {
+  opacity: 0.35;
+}
+.thread-logo {
+  border-radius: 3px;
+  transition: opacity 150ms ease;
+}
+.thread-logo[data-lit] {
+  opacity: 1;
+  outline: 1.5px solid #171717;
+  outline-offset: 3px;
+}
+@keyframes thread-in {
+  from {
+    opacity: 0;
+  }
+}
+.thread-label {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: -1px;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #171717;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  pointer-events: none;
+  animation: thread-in 150ms ease-out;
+}
+@media (max-width: 767px) {
+  .thread-label {
+    left: 0;
+    top: auto;
+    bottom: calc(100% + 8px);
+  }
+}
+
+/* A closed tile answers the pointer: it lifts a little, its shadow
+   deepens, and its dot grows on the line, so it's clear which dot is whose.
+   The lift uses translate, which the card animation (on transform) leaves
+   alone */
+.timeline-dot {
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.timeline-tick {
+  transition: background-color 220ms ease;
+}
+@media (hover: hover) {
+  .timeline > li:not([data-open]) > [data-job] {
+    transition:
+      opacity 200ms ease,
+      translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .timeline > li:not([data-open]) > [data-job] > [data-flip-fill] {
+    transition: box-shadow 220ms ease;
+  }
+  .timeline > li:not([data-open]) > [data-job]:hover {
+    translate: 0 -4px;
+  }
+  .timeline > li:not([data-open]) > [data-job]:hover > [data-flip-fill] {
+    box-shadow:
+      0 12px 28px rgba(0, 0, 0, 0.1),
+      0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+  .timeline > li:has(> [data-job]:hover) .timeline-dot {
+    transform: scale(1.45);
+  }
+  .timeline > li:has(> [data-job]:hover) .timeline-tick {
+    background: #737373;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .timeline > li:not([data-open]) > [data-job]:hover {
+    translate: none;
+  }
+}
+
+/* The open job card: its company's colour drawn across the top, its logo
+   settling in, points and tools that light each other up, and the jobs
+   either side at the bottom */
+.job-strip {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  border-radius: 11px 11px 0 0;
+  background: var(--brand);
+  transform-origin: left;
+  pointer-events: none;
+  animation: job-strip 800ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms both;
+}
+@keyframes job-strip {
+  from {
+    transform: scaleX(0);
+  }
+}
+.job-logo-in {
+  animation: job-pop 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 330ms both;
+}
+@keyframes job-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .job-strip,
+  .job-logo-in {
+    animation: none;
+  }
+}
+.job-point {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 10px 14px 10px 22px;
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #525252;
+  transition:
+    background-color 200ms ease,
+    opacity 200ms ease;
+}
+.job-point::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  border-radius: 2px;
+  background: #e5e5e5;
+  transition: background-color 200ms ease;
+}
+.job-point[data-lit] {
+  background: #fafafa;
+}
+.job-point[data-lit]::before {
+  background: var(--brand);
+}
+.job-point[data-dim],
+.job-tool[data-dim] {
+  opacity: 0.4;
+}
+.job-tool {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    opacity 200ms ease,
+    translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.job-tool:hover,
+.job-tool[data-lit] {
+  border-color: color-mix(in srgb, var(--brand) 55%, white);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
+  translate: 0 -2px;
+}
+.job-tool-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #f5f5f5;
+}
+.job-tool-sub {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 18px;
+  color: #737373;
+  white-space: nowrap;
+}
+.job-go {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  margin: -8px;
+  border-radius: 12px;
+  text-align: left;
+  transition: background-color 200ms ease;
+}
+.job-go:hover {
+  background: #f5f5f5;
+}
+.job-go small {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: #737373;
+}
+.job-go strong {
+  display: block;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: #171717;
+}
+@media (prefers-reduced-motion: reduce) {
+  .job-tool:hover,
+  .job-tool[data-lit] {
+    translate: none;
+  }
+}
+
+/* Wide screens: the jobs take turns either side of the line. A tile is two
+   96px rows tall less a 24px gap, so the next one starts half a tile lower
+   and the dots come out evenly spaced. An open card gets a row of its own
+   across both sides */
+@media (min-width: 1024px) {
+  .timeline {
+    grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+    grid-template-rows: var(--rows, none);
+    grid-auto-rows: 96px;
+    row-gap: 0;
+  }
+  .timeline > li {
+    grid-row: var(--row) / span 2;
+    height: 168px;
+  }
+  .timeline > li[data-side="left"] {
+    grid-column: 1;
+  }
+  .timeline > li[data-side="right"] {
+    grid-column: 3;
+  }
+  .timeline > li[data-open] {
+    grid-row: var(--row);
+    grid-column: 1 / -1;
+    height: auto;
+    margin-bottom: var(--below, 24px);
+  }
+  /* A mark above the first job sits in room left at the top of the list;
+     the others sit in the empty half row above their tile */
+  .timeline[data-lead] {
+    padding-top: var(--lead-space);
+  }
+  .timeline > li[data-marked] {
+    margin-top: 0;
+  }
+  .timeline-mark {
+    top: calc(-1 * var(--mark-wide) - 9px);
+    right: auto;
+    white-space: nowrap;
+  }
+  .timeline > li[data-marked="lead"] > .timeline-mark {
+    top: calc(-1 * var(--mark-lead) - 9px);
+  }
+  [data-side="left"] > .timeline-mark {
+    left: calc(100% + 26.5px);
+  }
+  [data-side="right"] > .timeline-mark {
+    left: -37.5px;
+  }
+  .timeline > li[data-open] > .timeline-mark {
+    left: calc(50% - 5.5px);
+  }
+  .timeline > .timeline-spine {
+    grid-column: 2;
+    grid-row: var(--line-wide);
+    justify-self: center;
+    height: auto;
+    margin: var(--line-wide-top) 0 var(--line-wide-bottom);
+  }
+  [data-side="left"] > .timeline-rail > * {
+    left: auto;
+  }
+  [data-side="left"] > .timeline-rail > .timeline-dot {
+    right: -37.5px;
+  }
+  [data-side="right"] > .timeline-rail > .timeline-dot {
+    left: -37.5px;
+  }
+  [data-side="left"] > .timeline-rail > .timeline-tick {
+    right: -26px;
+  }
+  [data-side="right"] > .timeline-rail > .timeline-tick {
+    left: -26px;
+  }
+  .timeline-tick {
+    width: 26px;
+  }
+}

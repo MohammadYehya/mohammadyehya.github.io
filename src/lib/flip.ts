@@ -280,6 +280,26 @@ export function play(
       continue;
     }
 
+    // Nothing inside to keep from stretching, like the line on the
+    // Experience page: stretched in one go on the curve everything that only
+    // moves uses, so its ends keep up with them exactly. The steps below
+    // follow the curve in straight bits and lag it a little
+    const content = element.querySelector<HTMLElement>("[data-flip-content]");
+    if (!frame && !content) {
+      run(
+        element,
+        [
+          {
+            transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`,
+          },
+          { transform: "none" },
+        ],
+        { ...timing, easing: EASE_CSS },
+        true,
+      );
+      continue;
+    }
+
     const frames = flipFrames(from, to, { steps: STEPS, radius: RADIUS, ease });
     run(element, frames.box, timing, true);
     const fill = element.querySelector<HTMLElement>("[data-flip-fill]");
@@ -288,7 +308,6 @@ export function play(
     // A growing card's content stays hidden until the card is nearly open,
     // so only a shrinking tile's face needs scaling back. Scaling a whole
     // card back is what made the browser redraw it at several sizes.
-    const content = element.querySelector<HTMLElement>("[data-flip-content]");
     if (content && to.width * to.height < from.width * from.height) {
       content.style.transformOrigin = "0 0";
       run(content, frames.content, timing, true);
