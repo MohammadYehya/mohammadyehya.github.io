@@ -76,14 +76,14 @@
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
-/* Grey, except for the page you're on. Kept out of the underline on hover */
+/* Grey (dark enough to read easily on the paper), except for the page you're on. Kept out of the underline on hover */
 .number {
   display: inline-block;
   margin-right: 0.6em;
   font-family: var(--font-code);
   font-size: 0.85em;
   font-weight: 400;
-  color: var(--rule);
+  color: rgb(var(--grey-500));
 }
 .bar a[aria-current="page"] .number {
   color: var(--ink);
@@ -101,8 +101,14 @@
 .pages a[aria-current="page"] {
   color: var(--ink);
 }
+/* Only on a phone */
+.toggle {
+  display: none;
+}
 
-/* A phone: the frame grows with the page and the page scrolls */
+/* A phone: the frame grows with the page and the page scrolls. The bar is one row, my name and Menu, and Menu
+   draws the pages down from under the bar as a list over the page, a hairline under each, to the bottom of the
+   screen (the frame runs on past it) */
 @media (max-width: 60rem) {
   .frame {
     height: auto;
@@ -113,15 +119,79 @@
     overflow: visible;
   }
   .bar {
-    flex-wrap: wrap;
     padding-block: 8px;
-    row-gap: 0;
   }
-  /* Six pages in two even rows of three */
+  /* Over everything on the page, under the sweep's copy and line */
+  .bar:has(.open) {
+    z-index: 35;
+  }
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-right: -8px;
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+  }
   .pages {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
-    justify-content: start;
-    gap: 0 28px;
+    display: none;
+  }
+  .open .pages {
+    position: fixed;
+    top: var(--menu-top, 0);
+    left: calc(var(--inset) + 1px);
+    right: calc(var(--inset) + 1px);
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--pad) 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+    animation: menu-down 420ms var(--ease) both;
+  }
+  .open .pages li {
+    border-bottom: 1px solid var(--rule);
+  }
+  .open .pages a {
+    display: flex;
+    align-items: baseline;
+    width: 100%;
+    padding: 18px 0;
+    font-size: 1.75rem;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .open .pages .number {
+    width: 2.6em;
+    margin-right: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 60rem) and (hover: hover) {
+  .toggle:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+}
+@keyframes menu-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .open .pages {
+    animation: none;
   }
 }

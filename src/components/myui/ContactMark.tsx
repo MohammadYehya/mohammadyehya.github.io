@@ -17,13 +17,11 @@ export default function ContactMark() {
   }, [name, lastname]);
 
   return (
-    <div className="pt-8 lg:py-0">
-      <canvas
-        ref={ref}
-        role="img"
-        aria-label="My mark: ground with a hill for every letter of my name, in grain"
-        className="w-[160px] lg:w-[clamp(280px,22vw,440px)] aspect-square text-neutral-950"
-      />
-    </div>
+    <canvas
+      ref={ref}
+      role="img"
+      aria-label="My mark: ground with a hill for every letter of my name, in grain"
+      className="w-[144px] lg:w-[clamp(280px,22vw,440px)] aspect-square text-neutral-950"
+    />
   );
 }

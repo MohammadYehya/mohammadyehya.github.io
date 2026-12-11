@@ -28,8 +28,9 @@ function part(style: Partial<CSSStyleDeclaration>) {
 
 // The frame's edges, and the middle of the screen, where the name sits and the slit opens
 type At = { left: number; width: number; top: number; bottom: number; mid: number };
-function where(): At {
-  const f = document.querySelector<HTMLElement>("[data-frame]")!.getBoundingClientRect();
+function where(): At | null {
+  const f = document.querySelector<HTMLElement>("[data-frame]")?.getBoundingClientRect();
+  if (!f) return null;
   return { left: f.left, width: f.width, top: f.top, bottom: f.bottom - 1, mid: Math.round(innerHeight / 2) };
 }
 
@@ -186,6 +187,8 @@ function line(at: At, y: number, gap: [number, number], grown = true) {
 // until they have
 async function slit(named: ReturnType<typeof name>) {
   const at = where();
+  // A page with no frame just shows
+  if (!at) return named.el.remove();
   const { mid } = at;
   const root = getComputedStyle(document.documentElement);
   const ink = root.getPropertyValue("--ink").trim();
@@ -259,6 +262,7 @@ async function slit(named: ReturnType<typeof name>) {
 
 async function open() {
   const at = where();
+  if (!at) return;
   const named = name(at);
   named.place();
   document.fonts.ready.then(() => named.place());

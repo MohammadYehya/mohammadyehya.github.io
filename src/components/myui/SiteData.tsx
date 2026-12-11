@@ -46,6 +46,32 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
     [site]
   );
 
+  // The logos on Skills' first screen, fetched quietly once the site's in and the browser has a moment, so the first
+  // move there doesn't wait for them to come in (the sweep holds the line until the pictures it shows are ready).
+  // Not for a visitor who's asked to save data
+  useEffect(() => {
+    if (!site) return;
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const first = site.skills
+      .flatMap((group) => group.content)
+      .filter((skill) => skill.proficiency > 1)
+      .slice(0, 24)
+      .map((skill) => skill.imgpath);
+    const fetchAll = () => {
+      for (const src of first) {
+        const img = new Image();
+        img.fetchPriority = "low";
+        img.src = src;
+      }
+    };
+    if (!("requestIdleCallback" in window)) {
+      const id = setTimeout(fetchAll, 3000);
+      return () => clearTimeout(id);
+    }
+    const id = requestIdleCallback(fetchAll, { timeout: 4000 });
+    return () => cancelIdleCallback(id);
+  }, [site]);
+
   const state = useMemo(() => ({ site, failed, tries, retry }), [site, failed, tries, retry]);
   return (
     <Data.Provider value={state}>

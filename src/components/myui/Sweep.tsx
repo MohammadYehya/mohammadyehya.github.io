@@ -60,8 +60,38 @@ function settled(max = 250) {
   });
 }
 
-// A copy of the page's frame, exactly where it is now and showing what it shows: the same scroll, what's typed, and
-// the same moment of its videos. Its canvases are the page's own, moved across still drawing
+// A copy's CSS animations start again from the beginning, so a page's parts would come in all over again on the way
+// out (Education's lines drawing, an open card's parts rising in). Each is set to where its twin on the page is, or
+// to its end if the page's has finished and gone
+function still(frame: HTMLElement, copy: HTMLElement, from: NodeListOf<HTMLElement>, to: NodeListOf<HTMLElement>) {
+  const page = new Map<Element, Element>([[copy, frame]]);
+  to.forEach((twin, i) => page.set(twin, from[i]));
+  for (const a of copy.getAnimations({ subtree: true })) {
+    if (!(a instanceof CSSAnimation) || a.timeline !== document.timeline) continue;
+    const effect = a.effect as KeyframeEffect | null;
+    const el = effect?.target && page.get(effect.target);
+    if (!effect || !el) continue;
+    const theirs = el
+      .getAnimations()
+      .find(
+        (b): b is CSSAnimation =>
+          b instanceof CSSAnimation &&
+          b.animationName === a.animationName &&
+          (b.effect as KeyframeEffect | null)?.pseudoElement === effect.pseudoElement,
+      );
+    try {
+      if (theirs && theirs.currentTime !== null) {
+        a.currentTime = theirs.currentTime;
+        if (theirs.playState === "paused") a.pause();
+      } else a.finish();
+    } catch {
+      // One that never ends and has no twin left carries on as it is
+    }
+  }
+}
+
+// A copy of the page's frame, exactly where it is now and showing what it shows: the same scroll, what's typed, the
+// same moment of its videos and animations. Its canvases are the page's own, moved across still drawing
 async function copyOf(frame: HTMLElement) {
   const r = frame.getBoundingClientRect();
   const copy = frame.cloneNode(true) as HTMLElement;
@@ -106,6 +136,7 @@ async function copyOf(frame: HTMLElement) {
     }
   });
   for (const el of copy.querySelectorAll("[id]")) el.removeAttribute("id");
+  still(frame, copy, from, to);
   // Shown once its pictures are ready, so it looks no different from the page under it
   await Promise.race([Promise.all(ready), wait(150)]);
   copy.style.visibility = "";

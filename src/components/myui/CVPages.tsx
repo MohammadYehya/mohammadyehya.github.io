@@ -15,14 +15,22 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 export default function CVPages({
   file,
   onReady,
+  onDrawn,
 }: {
   file: string;
   // Hands the loaded PDF up, so the viewer can read its bookmarks and date
   onReady?: (pdf: PDFDocumentProxy) => void;
+  // Once every page and its text are drawn, or it couldn't be shown
+  onDrawn?: () => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [pages, setPages] = useState(0);
+  const drawn = useRef(new Set<string>());
+  const draw = (part: string) => {
+    drawn.current.add(part);
+    if (pages && drawn.current.size >= pages * 2) onDrawn?.();
+  };
 
   useEffect(() => {
     if (!box.current) return;
@@ -41,6 +49,7 @@ export default function CVPages({
           setPages(pdf.numPages);
           onReady?.(pdf);
         }}
+        onLoadError={() => onDrawn?.()}
         loading={<SheetPlaceholder />}
         error={
           <p className="text-center text-slate-500 py-20">
@@ -61,6 +70,10 @@ export default function CVPages({
                   pageNumber={i + 1}
                   width={width}
                   loading={<div className="w-full aspect-[210/297]" />}
+                  onRenderSuccess={() => draw(`${i}`)}
+                  onRenderError={() => draw(`${i}`)}
+                  onRenderTextLayerSuccess={() => draw(`${i} text`)}
+                  onRenderTextLayerError={() => draw(`${i} text`)}
                 />
               </Sheet>
             </div>

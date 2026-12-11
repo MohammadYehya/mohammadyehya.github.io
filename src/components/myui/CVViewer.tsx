@@ -6,6 +6,7 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Download, ExternalLink } from "lucide-react";
 import { pdfDate } from "@/lib/cv";
 import { isPage, scroller as viewport, shown } from "@/lib/scroller";
+import { inSweep, swept } from "@/lib/sweep";
 import { SheetPlaceholder } from "./CVSheet";
 import { useSite } from "./SiteData";
 
@@ -72,6 +73,20 @@ export function CVFromData() {
 export default function CVViewer({ file }: { file: string }) {
   const [about, setAbout] = useState<About | null>(null);
   const [current, setCurrent] = useState<string | null>(null);
+  // Drawing the CV takes a moment and holds everything else up while it's at it. Arriving by the sweep, it starts
+  // once the line has passed, so the line doesn't stutter: the page comes in with the sheet's placeholder and the CV
+  // fills it. Loaded straight, the opening waits for it to be drawn (up to a point) before it parts
+  const [bySweep] = useState(inSweep);
+  const [start, setStart] = useState(false);
+  const [drawn, setDrawn] = useState(false);
+  const onDrawn = useCallback(() => setDrawn(true), []);
+  useEffect(() => {
+    let on = true;
+    swept().then(() => on && setStart(true));
+    return () => {
+      on = false;
+    };
+  }, []);
   const bar = useRef<HTMLElement>(null);
   // After a jump, the section picked stays current until the page scrolls
   // away from where the jump left it, by any means: the last sections can sit
@@ -249,7 +264,13 @@ export default function CVViewer({ file }: { file: string }) {
           ))}
         </nav>
       )}
-      <CVPages file={file} onReady={onReady} />
+      <div data-preparing={drawn || bySweep ? undefined : ""}>
+        {start ? (
+          <CVPages file={file} onReady={onReady} onDrawn={onDrawn} />
+        ) : (
+          <SheetPlaceholder />
+        )}
+      </div>
     </div>
   );
 }

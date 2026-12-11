@@ -8,6 +8,10 @@ export function sweeping(until: Promise<unknown>) {
   until.finally(() => running.delete(until));
 }
 
+// Whether a sweep is under way, and when it's over
+export const inSweep = () => running.size > 0;
+export const swept = () => Promise.allSettled([...running]).then(() => {});
+
 export function afterSweep(stop: () => void) {
   return () => {
     if (running.size) Promise.allSettled([...running]).then(stop);
