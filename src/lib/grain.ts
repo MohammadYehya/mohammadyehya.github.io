@@ -1,6 +1,7 @@
 // The grain on Home: about one grain for every pixel of the right-hand side, each drifting along a slow, smooth
-// current, and showing only where a soft shape is dense, drawn in the page's ink.
+// current, and showing only on the contour lines of a slowly shifting landscape, drawn in the page's ink.
 // It needs WebGL2 with float targets; without them the page simply has no grain.
+import { afterSweep } from "./sweep";
 
 type Parts = {
   frame: HTMLElement;
@@ -24,12 +25,6 @@ const NOISE =
   PCG +
   `
 vec3 rnd(vec3 p) { return vec3(pcg(uvec3(ivec3(floor(p)) + 65536))) / 4294967295.0; }
-float vnoise(vec2 p) {
-  vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(rnd(vec3(i, 0.0)).x, rnd(vec3(i + vec2(1.0, 0.0), 0.0)).x, u.x),
-             mix(rnd(vec3(i + vec2(0.0, 1.0), 0.0)).x, rnd(vec3(i + 1.0, 0.0)).x, u.x), u.y);
-}
-float fbm(vec2 p) { float v = 0.0, a = 0.5; for (int k = 0; k < 4; k++) { v += a * vnoise(p); p = p * 2.03 + 17.0; a *= 0.5; } return v; }
 float corner(vec3 i, vec3 f, vec3 o) { return dot(rnd(i + o) * 2.0 - 1.0, f - o); }
 float gnoise(vec3 p) {
   vec3 i = floor(p), f = fract(p), u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
@@ -41,8 +36,8 @@ float gnoise(vec3 p) {
 const FULL =
   HEAD + "in vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }";
 
-// The field, at a sixth of the size and redrawn every other frame (it changes slowly): how dense the shape is (r)
-// and which way the grain drifts (g, b)
+// The field, at a sixth of the size and redrawn every other frame (it changes slowly): how dense the grain is (r)
+// and which way it drifts (g, b)
 const FIELD =
   HEAD +
   NOISE +
@@ -56,19 +51,17 @@ float stream(vec2 x, float t) {
   vec2 a = smoothstep(vec2(0.0), vec2(edge), x - region.xy) * smoothstep(vec2(0.0), vec2(edge), region.zw - x);
   return psi(x / 280.0, t) * a.x * a.y;
 }
+// The landscape: gentle hills that shift slowly, with a rise in the middle
+float height(vec2 p, float t) {
+  return gnoise(vec3(p * 1.1, t * 0.03)) + 0.5 * gnoise(vec3(p * 2.3 + 3.0, t * 0.05)) + 0.7 * exp(-dot(p, p) * 1.3);
+}
 void main() {
   vec2 px = gl_FragCoord.xy * cell;
   vec2 p = (px - focus) / radius;
-  vec2 w = vec2(fbm(p * 0.9 + vec2(time * 0.07, 0.0)), fbm(p * 0.9 + vec2(5.2, -time * 0.06)));
-  vec2 s = p + (w - 0.5) * 0.45;
-  float r = length(s);
-  float body = 1.0 - smoothstep(0.965, 1.0, r);
-  vec3 n = vec3(s, sqrt(max(0.0, 1.0 - min(r * r, 1.0))));
-  vec3 L = normalize(vec3(cos(time * 0.085) * 0.95, sin(time * 0.063) * 0.75 + 0.25, 0.4));
-  float lit = clamp(dot(n, L), 0.0, 1.0);
-  float cloud = fbm(p * 1.6 - vec2(time * 0.03, time * 0.02));
-  float d = body * (0.03 + 0.97 * pow(lit, 1.7)) * (0.7 + 0.6 * cloud);
-  d += (1.0 - body) * exp(-(r - 1.0) * 5.0) * cloud * 0.22;
+  // Only its contour lines show, as on a map, with a faint haze between them, fading out softly round the focus
+  float c = fract(height(p, time) * 5.0);
+  float line = 1.0 - smoothstep(0.04, 0.15, min(c, 1.0 - c));
+  float d = (line * 0.95 + 0.04) * (1.0 - smoothstep(0.5, 1.05, length(p * vec2(0.95, 1.0))));
   d *= (1.0 - smoothstep(clear - 110.0, clear, px.y)) * smoothstep(base, base + 60.0, px.y) * smoothstep(fade.x, fade.y, px.x);
   float t = time * 0.06, h = 1.5;
   float a = stream(px, t);
@@ -95,7 +88,7 @@ void main() {
   o = vec4(p, s.zw);
 }`;
 
-// One point per grain; whether it shows depends on how dense the shape is where it stands
+// One point per grain; whether it shows depends on how dense the field is where it stands
 const DOTS_VS =
   HEAD +
   `
@@ -117,16 +110,10 @@ const DOTS_FS =
 const CELL = 6;
 type Vec4 = [number, number, number, number];
 
-export function startGrain({
-  frame,
-  intro,
-  stage,
-  bar,
-  className,
-}: Parts): Grain | null {
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const narrow = matchMedia("(max-width: 60rem)");
-
+// Home's stage is marked data-preparing until the grain's shaders are ready (or it can't have them), for the opening and
+// the sweep to wait for before they show the page
+export function startGrain(parts: Parts): Grain | null {
+  const { stage, className } = parts;
   const cv = document.createElement("canvas");
   cv.className = className;
   cv.setAttribute("aria-hidden", "true");
@@ -139,7 +126,7 @@ export function startGrain({
   if (!gl || !gl.getExtension("EXT_color_buffer_float")) return null;
 
   const programs: WebGLProgram[] = [];
-  const compile = (vs: string, fs: string) => {
+  const link = (vs: string, fs: string) => {
     const prog = gl.createProgram();
     if (!prog) return null;
     for (const [type, src] of [
@@ -150,20 +137,60 @@ export function startGrain({
       if (!sh) return null;
       gl.shaderSource(sh, src);
       gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
       gl.attachShader(prog, sh);
       gl.deleteShader(sh);
     }
     gl.bindAttribLocation(prog, 0, "p");
     gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
     programs.push(prog);
     return prog;
   };
-  const fieldProg = compile(FULL, FIELD),
-    moveProg = compile(FULL, MOVE),
-    dotsProg = compile(DOTS_VS, DOTS_FS);
+  const fieldProg = link(FULL, FIELD),
+    moveProg = link(FULL, MOVE),
+    dotsProg = link(DOTS_VS, DOTS_FS);
   if (!fieldProg || !moveProg || !dotsProg) return null;
+
+  // The first time, compiling them can take the graphics driver most of a second. Asking whether they're done holds
+  // the page up until they are (the opening's name included), so where the browser can tell without waiting, look
+  // once a frame instead
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  let waiting = 0,
+    dropped = false,
+    end: (() => void) | null = null;
+  const drop = () => {
+    dropped = true;
+    cancelAnimationFrame(waiting);
+    for (const p of programs) gl.deleteProgram(p);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    stage.removeAttribute("data-preparing");
+  };
+  const compiled = () => {
+    if (dropped) return;
+    if (parallel && !programs.every((p) => gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR))) {
+      waiting = requestAnimationFrame(compiled);
+      return;
+    }
+    if (programs.every((p) => gl.getProgramParameter(p, gl.LINK_STATUS)))
+      end = begin(parts, cv, gl, programs, fieldProg, moveProg, dotsProg);
+    else drop();
+  };
+  compiled();
+  // Leaving Home, the grain goes on moving in the sweep's copy of the page until the line has passed
+  return { stop: afterSweep(() => (end ? end() : drop())) };
+}
+
+// The rest, once the shaders are ready. Gives back what stops it
+function begin(
+  { frame, intro, stage, bar }: Parts,
+  cv: HTMLCanvasElement,
+  gl: WebGL2RenderingContext,
+  programs: WebGLProgram[],
+  fieldProg: WebGLProgram,
+  moveProg: WebGLProgram,
+  dotsProg: WebGLProgram,
+) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const narrow = matchMedia("(max-width: 60rem)");
   const where = (prog: WebGLProgram, names: string[]) =>
     Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(prog, n)]));
   const uf = where(fieldProg, [
@@ -386,7 +413,7 @@ export function startGrain({
     gl.useProgram(fieldProg);
     gl.bindVertexArray(tri);
     gl.uniform2f(uf.focus, m.focus[0], m.focus[1]);
-    gl.uniform1f(uf.time, time * 0.85); // the shape shifts and the current turns a little slower than real time
+    gl.uniform1f(uf.time, time * 0.85); // the landscape shifts and the current turns a little slower than real time
     gl.uniform1f(uf.radius, m.radius);
     gl.uniform1f(uf.clear, m.clear);
     gl.uniform1f(uf.base, m.base);
@@ -437,6 +464,17 @@ export function startGrain({
     gl.disable(gl.BLEND);
   };
 
+  // Two seconds of flow before the grain first shows, so it opens already moving, never drawing itself in. Run a few
+  // steps a frame, as all at once they'd hold up the screen for a moment (and a page sweep moving over it)
+  let warming = 60;
+  const warm = (steps: number) => {
+    for (; steps > 0 && warming > 0; steps--, warming--) {
+      time += 1 / 30;
+      field();
+      move(1 / 30);
+    }
+  };
+
   let odd = false;
   const tick = (dt: number) => {
     time += dt;
@@ -445,6 +483,12 @@ export function startGrain({
     move(dt);
   };
   const loop = (ms: number) => {
+    if (warming > 0) {
+      warm(6);
+      if (!warming) dots();
+      raf = requestAnimationFrame(loop);
+      return;
+    }
     const dt = last ? Math.min(0.05, (ms - last) / 1000) : 0;
     last = ms;
     if (dt > 0) tick(dt);
@@ -459,12 +503,11 @@ export function startGrain({
 
   measure();
   seed();
-  for (let k = 0; k < 60; k++) {
-    time += 1 / 30;
-    field();
-    move(1 / 30);
-  } // two seconds of flow before the first paint, so it opens already moving, never drawing itself in
-  dots();
+  // Held still, it's drawn once, straight away
+  if (still) {
+    warm(60);
+    dots();
+  }
 
   const ro = new ResizeObserver(() => {
     if (stopped || !measure()) return;
@@ -481,23 +524,23 @@ export function startGrain({
     seen = e.isIntersecting;
     run();
   });
-  io.observe(frame);
+  io.observe(cv);
   run();
+  stage.removeAttribute("data-preparing");
 
-  return {
-    stop() {
-      stopped = true;
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      io.disconnect();
-      for (const t of [...stateTex, fieldTex]) if (t) gl.deleteTexture(t);
-      for (const f of [...stateFbo, fieldFbo]) if (f) gl.deleteFramebuffer(f);
-      for (const p of programs) gl.deleteProgram(p);
-      gl.deleteBuffer(triBuf);
-      gl.deleteVertexArray(tri);
-      gl.deleteVertexArray(bare);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
-      cv.remove();
-    },
+  const end = () => {
+    stopped = true;
+    cancelAnimationFrame(raf);
+    ro.disconnect();
+    io.disconnect();
+    for (const t of [...stateTex, fieldTex]) if (t) gl.deleteTexture(t);
+    for (const f of [...stateFbo, fieldFbo]) if (f) gl.deleteFramebuffer(f);
+    for (const p of programs) gl.deleteProgram(p);
+    gl.deleteBuffer(triBuf);
+    gl.deleteVertexArray(tri);
+    gl.deleteVertexArray(bare);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    cv.remove();
   };
+  return end;
 }

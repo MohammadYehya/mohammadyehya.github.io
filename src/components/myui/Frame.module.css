@@ -45,7 +45,7 @@
   }
 }
 
-/* The bar: the dot beside the page you're on, my name leading home, the pages in a line */
+/* The bar: my name leading home and the pages in a line, each with its number in front */
 .bar {
   position: relative;
   z-index: 2;
@@ -76,16 +76,17 @@
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
-/* Hangs to the left of its page's name, so no name moves when you change page.
-   It sits much nearer its own name than the one before, whatever the width */
-.dot {
-  position: absolute;
-  right: calc(100% + 7px);
-  top: calc(50% - 3.5px);
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ink);
+/* Grey, except for the page you're on. Kept out of the underline on hover */
+.number {
+  display: inline-block;
+  margin-right: 0.6em;
+  font-family: var(--font-code);
+  font-size: 0.85em;
+  font-weight: 400;
+  color: var(--rule);
+}
+.bar a[aria-current="page"] .number {
+  color: var(--ink);
 }
 .pages {
   display: flex;

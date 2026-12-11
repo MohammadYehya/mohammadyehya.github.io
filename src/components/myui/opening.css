@@ -1,0 +1,9 @@
+/* Until the opening (Opening.tsx) parts it, the whole screen is bare paper, the menu and the frame included. Set
+   before the page first paints by the layout's head script */
+html[data-cover] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: var(--paper);
+}

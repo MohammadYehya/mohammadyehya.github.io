@@ -13,7 +13,8 @@ const pages = [
 ];
 
 // The frame every page sits in. `here` is the page's own address, marked in the bar. A page that fits the screen
-// (Home) passes scroll={false} and lays itself out in the frame; the rest scroll inside it
+// (Home) passes scroll={false} and lays itself out in the frame; the rest scroll inside it. Every page in the bar
+// has its number in front, Home's 00; the page you're on has its number in ink
 export default function Frame({
   here,
   scroll = true,
@@ -23,24 +24,28 @@ export default function Frame({
   scroll?: boolean;
   children: ReactNode;
 }) {
-  const dot = <span className={s.dot} aria-hidden="true" />;
+  const number = (n: number) => (
+    <span className={s.number} aria-hidden="true">
+      {String(n).padStart(2, "0")}
+    </span>
+  );
   return (
     <div className={s.page}>
       <div className={s.frame} data-frame>
         <header className={s.bar} data-bar>
           <Link href="/" aria-current={here === "/" ? "page" : undefined}>
-            {here === "/" && dot}
+            {number(0)}
             Mohammad Yehya
           </Link>
           <nav aria-label="Main">
             <ul className={s.pages}>
-              {pages.map((p) => (
+              {pages.map((p, i) => (
                 <li key={p.href}>
                   <Link
                     href={p.href}
                     aria-current={here === p.href ? "page" : undefined}
                   >
-                    {here === p.href && dot}
+                    {number(i + 1)}
                     {p.name}
                   </Link>
                 </li>

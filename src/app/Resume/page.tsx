@@ -13,7 +13,7 @@ export default function Resume() {
   return (
     <Frame here="/Resume">
       <Loaded title="Resume">
-        <main className="animate-fadein">
+        <main>
           <div className="page-col">
             <h1 className="page-title mb-8">Resume</h1>
             <CVFromData />

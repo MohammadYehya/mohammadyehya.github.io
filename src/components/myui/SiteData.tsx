@@ -62,9 +62,8 @@ export function useSite(): Site {
   return site;
 }
 
-// A page's content, once the data's there. Each page fades its content in as it appears, so it comes in the same
-// way it always has. Until then the frame stands empty; if the data can't be fetched, the page's title and a line
-// say so
+// A page's content, once the data's there. Until then the frame stands empty; if the data can't be fetched, the
+// page's title and a line say so
 export function Loaded({ title, children }: { title?: string; children: ReactNode }) {
   const { site, failed, tries, retry } = useContext(Data);
   if (site) return <Caught title={title} retry={retry}>{children}</Caught>;
@@ -104,7 +103,7 @@ function Failed({ title, again, retry }: { title?: string; again: boolean; retry
     if (again) button.current?.focus();
   }, [again]);
   return (
-    <main className="animate-fadein">
+    <main>
       <div className="page-col">
         {title && <h1 className="page-title mb-8">{title}</h1>}
         <p role="alert" className="text-sm text-neutral-500">

@@ -14,7 +14,7 @@ export default function Education() {
   return (
     <Frame here="/Education">
       <Loaded title="Education">
-        <main className="animate-fadein">
+        <main>
           <div className="page-col">
             <h1 className="page-title mb-8">Education</h1>
             <Schools />

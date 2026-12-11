@@ -14,7 +14,7 @@ export default function Contact() {
   return (
     <Frame here="/Contact">
       <Loaded title="Get in touch">
-      <main className="animate-fadein">
+      <main>
         <div className="page-col">
           <h1 className="page-title">Get in touch</h1>
           <div className="mt-6">

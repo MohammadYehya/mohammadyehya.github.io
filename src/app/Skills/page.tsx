@@ -49,7 +49,6 @@ export default function Skills() {
 function SkillsPage() {
   const { skills, cardImages, skillLinks } = useSite();
   const { groups, total, names, triedOnly } = useMemo(() => shelves(skills), [skills]);
-  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [tried, setTried] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
@@ -59,7 +58,6 @@ function SkillsPage() {
   const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    setOpen(true);
     // Load the rest of the logos once the page is idle, so tiles that slide
     // into view while a card opens, and the logos inside the cards, are
     // ready instead of loading mid-animation
@@ -191,11 +189,7 @@ function SkillsPage() {
   }, [menuOpen]);
 
   return (
-        <main
-          className={`transition-all duration-1000 ${
-            open ? "opacity-100" : "opacity-0"
-          }`}
-        >
+        <main>
           <div className="page-col">
             <h1 className="page-title mb-8">Skills</h1>
 

@@ -14,7 +14,7 @@ export default function Projects() {
   return (
     <Frame here="/Projects">
       <Loaded title="Projects">
-        <main className="animate-fadein">
+        <main>
           <div className="page-col">
             <h1 className="page-title mb-8">Projects</h1>
             <Suspense fallback={<ProjectBoard />}>

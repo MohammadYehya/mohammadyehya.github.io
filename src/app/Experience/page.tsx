@@ -13,7 +13,7 @@ export default function Experience() {
   return (
     <Frame here="/Experience">
       <Loaded title="Experience">
-        <main className="animate-fadein">
+        <main>
           <div className="page-col">
             <h1 className="page-title mb-8">Experience</h1>
             <ExperienceBoard />

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { drawMark } from "@/lib/marks";
+import { afterSweep } from "@/lib/sweep";
 import { useSite } from "./SiteData";
 
 // Contact's mark: ground made from the letters of my name, drawn in Home's grain
@@ -11,7 +12,8 @@ export default function ContactMark() {
   useEffect(() => {
     if (!ref.current) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    return drawMark(ref.current, { name: `${name} ${lastname}`.trim(), still });
+    // Leaving Contact, it goes on moving in the sweep's copy of the page until the line has passed
+    return afterSweep(drawMark(ref.current, { name: `${name} ${lastname}`.trim(), still }));
   }, [name, lastname]);
 
   return (

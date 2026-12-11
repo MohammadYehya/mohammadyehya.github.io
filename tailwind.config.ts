@@ -54,7 +54,6 @@ export default {
   		},
   		animation: {
   			meteor: 'meteor 5s linear infinite',
-			fadein: 'fadein ease 1000ms',
 			enterleft: 'enterleft ease 1000s',
 			enterright: 'enterright ease 1000s'
   		},
@@ -72,14 +71,6 @@ export default {
   					opacity: '0'
   				}
   			},
-			fadein:{
-				from:{
-					opacity:'0'
-				},
-				to:{
-					opacity:'1'
-				}
-			},
 			enterleft:{
 				from:{
 					transform: 'translateX(-100%)'

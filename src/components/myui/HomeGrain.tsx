@@ -55,20 +55,22 @@ export default function HomeGrain({
   useEffect(() => {
     const frame = main.current?.closest<HTMLElement>("[data-frame]");
     const bar = frame?.querySelector<HTMLElement>("[data-bar]");
-    if (!frame || !bar || !intro.current || !stage.current) return;
-    const grain = startGrain({
-      frame,
-      bar,
-      intro: intro.current,
-      stage: stage.current,
-      className: s.grain,
-    });
+    const grain =
+      frame && bar && intro.current && stage.current
+        ? startGrain({
+            frame,
+            bar,
+            intro: intro.current,
+            stage: stage.current,
+            className: s.grain,
+          })
+        : null;
+    if (!grain) stage.current?.removeAttribute("data-preparing"); // no grain to wait for
     return () => grain?.stop();
   }, []);
 
   return (
-    // Fades in like every other page
-    <main className={`${s.home} animate-fadein`} id="main" ref={main}>
+    <main className={s.home} id="main" ref={main}>
       <div className={s.intro} ref={intro}>
         <h1 className={s.name}>
           {first} <span className={s.last}>{last},</span>
@@ -101,7 +103,8 @@ export default function HomeGrain({
           </a>
         </div>
       </div>
-      <div className={s.stage} ref={stage} aria-hidden="true" />
+      {/* Until the grain shows (grain.ts) */}
+      <div className={s.stage} ref={stage} aria-hidden="true" data-preparing="" />
     </main>
   );
 }
