@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# MohammadYehya's data, published here by npm run data to run the site locally
+/public/MohammadYehya/
+
 # production
 /build
 

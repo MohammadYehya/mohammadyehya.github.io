@@ -29,9 +29,13 @@ export function summarise(projects: number, jobs: number): string {
 // "C++" or "C#", and "Java" shouldn't match "Javascript"
 export function firstMention(text: string, term: string): number {
   const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return text.search(
-    new RegExp(`(?<![A-Za-z0-9+#])${escaped}(?![A-Za-z0-9+#])`, "i")
-  );
+  // The character before is matched and stepped over rather than looked behind at, which Safari before 16.4
+  // can't read
+  const found = new RegExp(
+    `(^|[^A-Za-z0-9+#])${escaped}(?![A-Za-z0-9+#])`,
+    "i"
+  ).exec(text);
+  return found ? found.index + found[1].length : -1;
 }
 
 export function mentions(text: string, term: string): boolean {
@@ -40,9 +44,12 @@ export function mentions(text: string, term: string): boolean {
 
 // Names in my job descriptions that are spelled differently from the skill
 export const aliases: Record<string, string[]> = {
-  NextJS: ["Next.js"],
-  ExpressJS: ["Express.js"],
-  NodeJS: ["Node.js"],
+  "Next.js": ["NextJS"],
+  "Express.js": ["ExpressJS"],
+  "Node.js": ["NodeJS"],
+  "Three.js": ["ThreeJS"],
+  "Tailwind CSS": ["TailwindCSS", "Tailwind"],
+  "x86 Assembly": ["MASM"],
 };
 
 // The skills I used at a job: the ones its text names, in the order it names

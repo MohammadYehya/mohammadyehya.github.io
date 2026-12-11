@@ -1,25 +1,21 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Inter_Tight, JetBrains_Mono } from "next/font/google";
 
+import { SiteDataProvider } from "@/components/myui/SiteData";
+import { description, shareAs } from "@/lib/share";
 import "./globals.css";
 
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
-});
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
-});
+const sans = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://mohammadyehya.github.io"),
   title: {
     default: "Mohammad Yehya",
     template: "Mohammad Yehya | %s"
   },
-  description: "Mohammad Yehya Hayati's Portfolio Website!",
+  description,
+  ...shareAs("/"),
   verification:{
     google: "jEKV7jviXcZq2g0MhNMmwvo9Oj8ip4LYyjOuvDfL6pY"
   }  
@@ -30,11 +26,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+      <body>
+        <SiteDataProvider>{children}</SiteDataProvider>
       </body>
     </html>
   );

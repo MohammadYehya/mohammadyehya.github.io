@@ -2,16 +2,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { MyProjects } from "../../../public/data/config";
 import { linkLabel, relatedProjects, skillHref, when } from "@/lib/projects";
-import { skillLogos } from "@/lib/skillData";
 import type { Project } from "@/lib/skillData";
-import type { System } from "@/lib/skillLinks";
 import type { Steps } from "@/lib/useCardFlip";
-import ProjectDemo, { type Demo } from "./ProjectDemo";
+import ProjectDemo from "./ProjectDemo";
 import ProjectSummary from "./ProjectSummary";
 import ProjectSystem from "./ProjectSystem";
 import { CardButtons, focusRing, label, Reveal } from "./card";
+import { useSite } from "./SiteData";
 
 export default function ProjectCard({
   project,
@@ -26,11 +24,11 @@ export default function ProjectCard({
   onPick: (name: string) => void;
   onStep: (direction: "previous" | "next") => void;
 }) {
+  const { projects, skillLogos } = useSite();
   let order = 0;
   const next = () => order++;
-  const system = project.system as System | undefined;
-  const demo = project.demo as Demo | undefined;
-  const related = relatedProjects(MyProjects.content, project.title);
+  const { system, demo } = project;
+  const related = relatedProjects(projects, project.title);
   const button = linkLabel(project.link);
   // The title across the top, then the words and the diagram on the left and
   // the demo and related projects on the right. With neither of those,
@@ -55,13 +53,15 @@ export default function ProjectCard({
             className="shrink-0 w-12 h-12 object-contain"
           />
         )}
-        <h2 className="font-bold text-3xl leading-tight break-words min-w-0">
+        <h2 className="font-light tracking-tight text-3xl leading-tight break-words min-w-0">
           {project.title}
         </h2>
       </Reveal>
       <Reveal order={next()}>
         <p className="text-sm text-neutral-500 mt-2">
-          {project.type}, {when(project)}
+          {project.type},{" "}
+          {/* The dates move to the next line as one, never split */}
+          <span className="whitespace-nowrap">{when(project)}</span>
         </p>
       </Reveal>
     </div>
@@ -110,7 +110,7 @@ export default function ProjectCard({
                 <Link
                   key={name}
                   href={skillHref(name)}
-                  className={`flex items-center gap-1.5 py-1 pr-3 ${logo ? "pl-1.5" : "pl-3"} rounded-full border border-neutral-300 bg-white font-mono text-[13px] font-medium text-neutral-800 hover:bg-slate-100 ${focusRing}`}
+                  className={`flex items-center gap-1.5 py-1 pr-3 ${logo ? "pl-1.5" : "pl-3"} border border-neutral-300 bg-white font-mono text-[13px] font-medium text-neutral-800 hover:bg-slate-100 ${focusRing}`}
                 >
                   {logo && (
                     <Image

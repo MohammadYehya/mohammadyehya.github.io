@@ -7,12 +7,12 @@ const boxes = {
   40: {
     square: "w-10 h-10",
     wide: "w-[72px] h-10",
-    box: "p-1.5 rounded-[10px]",
+    box: "p-1.5",
   },
   76: {
     square: "w-[60px] h-[60px] md:w-[76px] md:h-[76px]",
     wide: "w-[104px] h-[60px] md:w-[132px] md:h-[76px]",
-    box: "job-logo-in p-2 md:p-2.5 rounded-[14px] md:rounded-2xl shadow-[0_6px_18px_rgba(0,0,0,0.06)]",
+    box: "job-logo-in p-2 md:p-2.5",
   },
 };
 

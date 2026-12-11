@@ -9,7 +9,7 @@ export function Sheet({ children }: { children?: React.ReactNode }) {
 export function SheetPlaceholder() {
   return (
     <Sheet>
-      <div className="w-full aspect-[8.5/11] animate-pulse bg-neutral-100" />
+      <div className="w-full aspect-[210/297] animate-pulse bg-neutral-100" />
     </Sheet>
   );
 }

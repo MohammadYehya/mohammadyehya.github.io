@@ -7,28 +7,51 @@ import {
   useRef,
   useState,
 } from "react";
-import Navbar from "@/components/myui/Navbar";
+import Frame from "@/components/myui/Frame";
 import SkillTile from "@/components/myui/SkillTile";
-import { MySkills } from "../../../public/data/config";
-import { cardImages, noLinks, skillLinks } from "@/lib/skillData";
+import { Loaded, useSite } from "@/components/myui/SiteData";
+import type { SkillGroup } from "@/lib/content";
+import { noLinks } from "@/lib/skillData";
 import { skillForHash } from "@/lib/projects";
 import { useCardFlip } from "@/lib/useCardFlip";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 
 // "Next.js" finds "NextJS", while "C++" and "C#" stay apart from "C"
 const simplify = (text: string) => text.toLowerCase().replace(/[^a-z0-9+#]/g, "");
 
-const groups = MySkills.content.filter((group) => group.content.length > 0);
-const total = groups.reduce((sum, group) => sum + group.content.length, 0);
-const names = groups.flatMap((group) => group.content.map((skill) => skill.name));
+function shelves(skills: SkillGroup[]) {
+  const groups = skills.filter((group) => group.content.length > 0);
+  return {
+    groups,
+    total: groups.reduce((sum, group) => sum + group.content.length, 0),
+    names: groups.flatMap((group) => group.content.map((skill) => skill.name)),
+    // The skills I've only tried. They stay tucked away until asked for, or until a search looks for one
+    triedOnly: groups.reduce(
+      (sum, group) => sum + group.content.filter((skill) => skill.proficiency === 1).length,
+      0
+    ),
+  };
+}
 
 const focusRing =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black";
 
 export default function Skills() {
+  return (
+    <Frame here="/Skills">
+      <Loaded title="Skills">
+        <SkillsPage />
+      </Loaded>
+    </Frame>
+  );
+}
+
+function SkillsPage() {
+  const { skills, cardImages, skillLinks } = useSite();
+  const { groups, total, names, triedOnly } = useMemo(() => shelves(skills), [skills]);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [tried, setTried] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const searchBox = useRef<HTMLInputElement>(null);
@@ -64,18 +87,21 @@ export default function Skills() {
       if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
       else window.clearTimeout(idle);
     };
-  }, []);
+  }, [cardImages]);
 
   const term = simplify(query);
+  const showTried = tried || term !== "";
   const matching = useMemo(
     () =>
       groups.map((group) => ({
         ...group,
-        content: group.content.filter((skill) =>
-          simplify(skill.name).includes(term)
+        content: group.content.filter(
+          (skill) =>
+            (showTried || skill.proficiency > 1) &&
+            simplify(skill.name).includes(term)
         ),
       })),
-    [term]
+    [groups, term, showTried]
   );
   const shown = matching.filter(
     (group) =>
@@ -109,6 +135,7 @@ export default function Skills() {
       if (!latest.current.includes(name)) {
         setQuery("");
         setPicked([]);
+        setTried(true);
       }
       show(name);
     },
@@ -126,7 +153,7 @@ export default function Skills() {
     follow();
     window.addEventListener("hashchange", follow);
     return () => window.removeEventListener("hashchange", follow);
-  }, [pick]);
+  }, [names, pick]);
 
   const toggle = (name: string) =>
     setPicked((current) =>
@@ -164,20 +191,15 @@ export default function Skills() {
   }, [menuOpen]);
 
   return (
-    <div className="h-screen">
-      <Navbar />
-      <ScrollArea className="h-[calc(100%-45px)]">
         <main
-          className={`my-10 w-full flex justify-center transition-all duration-1000 ${
+          className={`transition-all duration-1000 ${
             open ? "opacity-100" : "opacity-0"
           }`}
         >
-          <div className="flex px-4 w-full md:w-[80%] justify-center flex-col">
-            <h1 className="text-7xl font-bold flex justify-center mb-8">
-              Skills
-            </h1>
+          <div className="page-col">
+            <h1 className="page-title mb-8">Skills</h1>
 
-            <div role="search" className="flex flex-col items-center gap-3">
+            <div role="search" className="flex flex-col items-start gap-3">
               <div className="flex w-full max-w-xl gap-2">
               <div className="relative flex-1 min-w-0">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
@@ -191,7 +213,7 @@ export default function Skills() {
                   aria-label="Search skills"
                   autoComplete="off"
                   spellCheck={false}
-                  className="w-full h-11 pl-10 pr-10 rounded-lg border border-neutral-300 bg-white text-base placeholder:text-neutral-400 hover:border-neutral-400 focus:border-black focus:outline-none focus-visible:ring-2 focus-visible:ring-black/10"
+                  className="w-full h-11 pl-10 pr-10 rounded-lg border border-neutral-300 bg-white text-base placeholder:text-neutral-500 hover:border-neutral-400 focus:border-black focus:outline-none focus-visible:ring-2 focus-visible:ring-black/10"
                 />
                 {query ? (
                   <button
@@ -206,7 +228,7 @@ export default function Skills() {
                     <X className="w-4 h-4" />
                   </button>
                 ) : (
-                  <kbd className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 items-center justify-center w-6 h-6 rounded border border-neutral-300 text-xs font-mono text-neutral-400 pointer-events-none">
+                  <kbd className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 items-center justify-center w-6 h-6 rounded border border-neutral-300 text-xs font-mono text-neutral-500 pointer-events-none">
                     /
                   </kbd>
                 )}
@@ -270,7 +292,7 @@ export default function Skills() {
                               className={`w-4 h-4 shrink-0 accent-black cursor-pointer ${focusRing}`}
                             />
                             <span className="flex-1">{group.group}</span>
-                            <span className="tabular-nums text-neutral-400">
+                            <span className="tabular-nums text-neutral-500">
                               {group.content.length}
                             </span>
                           </label>
@@ -300,7 +322,7 @@ export default function Skills() {
               </div>
 
               {picked.length > 0 && (
-                <div className="flex flex-wrap justify-center gap-2 max-w-xl">
+                <div className="flex flex-wrap gap-2 max-w-xl">
                   {groups
                     .filter((group) => picked.includes(group.group))
                     .map((group) => (
@@ -309,7 +331,7 @@ export default function Skills() {
                         type="button"
                         onClick={() => toggle(group.group)}
                         aria-label={`Remove the ${group.group} filter`}
-                        className={`flex items-center gap-1.5 pl-3 pr-2 py-1 text-sm rounded-full border border-neutral-300 bg-white text-neutral-800 hover:bg-slate-100 ${focusRing}`}
+                        className={`flex items-center gap-1.5 pl-3 pr-2 py-1 text-sm border border-neutral-300 bg-white text-neutral-800 hover:bg-slate-100 ${focusRing}`}
                       >
                         {group.group}
                         <X className="w-3.5 h-3.5 text-neutral-500" />
@@ -324,7 +346,19 @@ export default function Skills() {
               >
                 {filtered
                   ? `Showing ${count} of ${total} skills`
-                  : `${total} skills`}
+                  : `${count} skills`}
+                {!filtered && (
+                  <button
+                    type="button"
+                    onClick={() => setTried((current) => !current)}
+                    aria-pressed={tried}
+                    className={`underline underline-offset-2 hover:text-black rounded ${focusRing}`}
+                  >
+                    {tried
+                      ? "Hide the ones I've only tried"
+                      : `Show ${triedOnly} more I've only tried`}
+                  </button>
+                )}
                 {filtered && (
                   <button
                     type="button"
@@ -361,15 +395,15 @@ export default function Skills() {
                 <section key={item.group}>
                   <div
                     data-flip={`group ${item.group}`}
-                    className="flex justify-center items-center mt-10 will-change-transform"
+                    className="flex items-center mt-10 will-change-transform"
                   >
                     <div className="w-[50px] border flex"></div>
-                    <div className="flex text-sm px-4 text-gray-400">
+                    <div className="flex text-sm px-4 text-neutral-500">
                       {item.group}
                     </div>
                     <div className="border flex flex-1"></div>
                   </div>
-                  <div className="relative flex flex-wrap justify-center gap-y-3 md:gap-x-3 mt-4">
+                  <div className="relative flex flex-wrap gap-3 mt-4">
                     {item.content.map((details) => (
                       <SkillTile
                         key={details.name}
@@ -393,7 +427,5 @@ export default function Skills() {
             </>
           </div>
         </main>
-      </ScrollArea>
-    </div>
   );
 }

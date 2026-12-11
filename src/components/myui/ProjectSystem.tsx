@@ -14,9 +14,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { constellation, NODE } from "@/lib/constellation";
-import { skillLogos } from "@/lib/skillData";
 import type { System } from "@/lib/skillLinks";
 import { focusRing } from "./card";
+import { useSite } from "./SiteData";
 
 // The parts of a project that aren't my skills have no logo on the site, so
 // they get a simple icon instead
@@ -42,7 +42,7 @@ const percent = (value: number, of: number) => `${(value / of) * 100}%`;
 // The one being pointed at rises above the rest, so its name is never
 // hidden behind a later bubble or logo.
 function Node({ name, style }: { name: string; style: CSSProperties }) {
-  const logo = skillLogos.get(name);
+  const logo = useSite().skillLogos.get(name);
   const Icon = icons[name] ?? Circle;
   return (
     <span
@@ -128,7 +128,7 @@ export default function ProjectSystem({
               markerUnits="userSpaceOnUse"
               orient="auto"
             >
-              <path d="M0,0 L8,4 L0,8 z" fill="#a3a3a3" />
+              <path d="M0,0 L8,4 L0,8 z" className="fill-neutral-400" />
             </marker>
           </defs>
           {layout.arrows.map(({ start, control, end }, index) => (
@@ -136,7 +136,7 @@ export default function ProjectSystem({
               key={index}
               d={`M${start.x},${start.y} Q${control.x},${control.y} ${end.x},${end.y}`}
               fill="none"
-              stroke="#c4c4c4"
+              className="stroke-neutral-300"
               strokeWidth={1.5}
               markerEnd={`url(#${arrow})`}
             />

@@ -1,0 +1,126 @@
+/* Every page: one hairline round the whole screen with the bar at the top inside it. On a laptop the page scrolls
+   inside the frame; on a phone the whole thing scrolls */
+.page {
+  display: flow-root;
+  min-height: 100dvh;
+}
+
+.frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 2 * var(--inset));
+  margin: var(--inset);
+  border: 1px solid var(--rule);
+  overflow: clip;
+}
+.scroll {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+  scroll-timeline: --frame block;
+}
+/* A hairline under the bar once the page has scrolled, so what passes under it is cut cleanly */
+.scroll::before {
+  content: "";
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: block;
+  height: 0;
+  border-top: 1px solid var(--rule);
+  margin-bottom: -1px;
+  opacity: 0;
+  animation: edge linear both;
+  animation-timeline: --frame;
+  animation-range: 0 24px;
+}
+@keyframes edge {
+  to {
+    opacity: 1;
+  }
+}
+
+/* The bar: the dot beside the page you're on, my name leading home, the pages in a line */
+.bar {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pad);
+  min-height: 60px;
+  padding: 0 var(--pad);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.45;
+}
+.bar a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.bar a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.bar :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+/* Hangs to the left of its page's name, so no name moves when you change page.
+   It sits much nearer its own name than the one before, whatever the width */
+.dot {
+  position: absolute;
+  right: calc(100% + 7px);
+  top: calc(50% - 3.5px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.pages {
+  display: flex;
+  gap: clamp(28px, 2.4vw, 40px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pages a {
+  color: var(--ink-2);
+}
+.pages a[aria-current="page"] {
+  color: var(--ink);
+}
+
+/* A phone: the frame grows with the page and the page scrolls */
+@media (max-width: 60rem) {
+  .frame {
+    height: auto;
+    min-height: calc(100dvh - 2 * var(--inset));
+  }
+  .scroll {
+    flex: none;
+    overflow: visible;
+  }
+  .bar {
+    flex-wrap: wrap;
+    padding-block: 8px;
+    row-gap: 0;
+  }
+  /* Six pages in two even rows of three */
+  .pages {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: 0 28px;
+  }
+}

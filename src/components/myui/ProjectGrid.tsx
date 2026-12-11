@@ -8,20 +8,19 @@ import {
 } from "react";
 import { useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
-import { MyProjects } from "../../../public/data/config";
 import { uses } from "@/lib/projects";
 import { slugify } from "@/lib/skillLinks";
 import { useCardFlip } from "@/lib/useCardFlip";
 import ProjectTile from "./ProjectTile";
 import { focusRing } from "./card";
-
-const projects = MyProjects.content;
+import { useSite } from "./SiteData";
 
 // Links from the Skills page: ?skill=FastAPI shows only the projects that
 // use it. Reading the URL needs the browser, so the page shows every
 // project first (ProjectBoard on its own) and swaps this in once it loads.
 export default function ProjectGrid() {
   const name = useSearchParams().get("skill");
+  const { projects } = useSite();
   const skill =
     name && projects.some((project) => uses(project, name)) ? name : null;
   return <ProjectBoard skill={skill} />;
@@ -30,6 +29,7 @@ export default function ProjectGrid() {
 export function ProjectBoard({ skill = null }: { skill?: string | null }) {
   // Clearing the filter is kept here as well as in the URL, so a card can
   // clear it and open another project in one go
+  const { projects } = useSite();
   const [dropped, setDropped] = useState<string | null>(null);
   const using = skill && skill !== dropped ? skill : null;
   const shown = using
@@ -78,16 +78,16 @@ export function ProjectBoard({ skill = null }: { skill?: string | null }) {
     follow();
     window.addEventListener("hashchange", follow);
     return () => window.removeEventListener("hashchange", follow);
-  }, [pick]);
+  }, [pick, projects]);
 
   return (
     <>
       {using && (
-        <div className="flex justify-center mb-6">
+        <div className="flex mb-6">
           <button
             type="button"
             onClick={clearSkill}
-            className={`flex items-center gap-1.5 pl-3 pr-2 py-1 text-sm rounded-full border border-neutral-300 bg-white text-neutral-800 hover:bg-slate-100 ${focusRing}`}
+            className={`flex items-center gap-1.5 pl-3 pr-2 py-1 text-sm border border-neutral-300 bg-white text-neutral-800 hover:bg-slate-100 ${focusRing}`}
           >
             Using {using}
             <X className="w-3.5 h-3.5 text-neutral-500" aria-hidden />
@@ -95,7 +95,7 @@ export function ProjectBoard({ skill = null }: { skill?: string | null }) {
           </button>
         </div>
       )}
-      <div className="relative flex flex-wrap justify-center gap-y-3 md:gap-x-3">
+      <div className="relative flex flex-wrap gap-y-3 md:gap-x-3">
         {shown.map((project) => (
           <ProjectTile
             key={project.title}

@@ -2,8 +2,93 @@
 @tailwind components;
 @tailwind utilities;
 @layer base {
+  /* The look: black ink on pale grey paper. The --*-rgb and --grey-* channels feed Tailwind's white, black and greys
+     (tailwind.config.ts) */
   :root {
-    --radius: 0.5rem}
+    color-scheme: light;
+    --paper: oklch(92.5% 0 0);
+    --ink: oklch(15% 0 0);
+    --ink-2: oklch(30% 0 0);
+    --muted: oklch(44% 0 0);
+    --rule: oklch(58% 0 0);
+    --paper-rgb: 230 230 230;
+    --ink-rgb: 11 11 11;
+    --grey-50: 222 222 222;
+    --grey-100: 214 214 214;
+    --grey-200: 196 196 196;
+    --grey-300: 171 171 171;
+    --grey-400: 128 128 128;
+    --grey-500: 99 99 99;
+    --grey-600: 77 77 77;
+    --grey-700: 56 56 56;
+    --grey-800: 36 36 36;
+    --grey-900: 20 20 20;
+    --grey-950: 11 11 11;
+    /* Logos are drawn in grey like everything else */
+    --logo: grayscale(1);
+    --font-sans: var(--font-inter-tight), "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+    --font-code: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+    --font: var(--font-sans);
+    --inset: 32px;
+    --pad: clamp(24px, 2.6vw, 56px);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --text-name: clamp(2.75rem, min(5.6vw, 10dvh), 8.5rem);
+    --text-small: clamp(0.75rem, min(0.86vw, 1.5dvh), 1rem);
+  }
+  @media (max-width: 60rem) {
+    :root {
+      --inset: 10px;
+    }
+  }
+  html,
+  body {
+    overflow-x: clip;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline-color: var(--ink);
+  }
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  /* No word left alone on the last line of a paragraph */
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+}
+
+/* Each page's title: large and thin, like the name on Home */
+@layer components {
+  .page-title {
+    margin: 0;
+    font-size: var(--text-name);
+    font-weight: 200;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    overflow-wrap: break-word;
+  }
+  /* The column every inner page sits in, so the titles share one left edge as you move between pages. 1080px wide
+     on a laptop, growing on a big screen; its sides line up with the bar's on a phone */
+  .page-col {
+    width: 100%;
+    max-width: calc(clamp(1080px, 72vw, 1360px) + 2 * var(--pad));
+    margin-inline: auto;
+    padding: 40px var(--pad) 64px;
+  }
+}
+
+/* Logos are drawn in grey like everything else. A recording of the work keeps its own look. --level darkens a
+   logo whose colours turn pale in grey (yellow, light blue), so every logo carries about the same ink */
+main img:not([data-media]) {
+  filter: var(--logo) brightness(var(--level, 1));
 }
 /* Parts of an opened skill card fade in once it has grown */
 @keyframes skill-reveal {
@@ -19,6 +104,21 @@
 }
 .skill-reveal {
   animation: skill-reveal 300ms ease-out both;
+}
+/* An open card's buttons stay pinned under the bar; when the end of the card
+   pushes them up under it, they fade before the bar's line cuts them. Only
+   where scroll-driven animation exists, or they'd simply vanish */
+@supports (animation-timeline: view()) {
+  .card-pin {
+    animation: card-pin-out linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 22%;
+  }
+}
+@keyframes card-pin-out {
+  to {
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .skill-reveal {
@@ -43,7 +143,7 @@
   font-size: calc(12 * var(--u));
   line-height: 1;
   white-space: nowrap;
-  border-radius: 9999px;
+  border-radius: 0;
   border: 1px dashed theme("colors.neutral.300");
   background: theme("colors.white");
   color: theme("colors.neutral.500");
@@ -76,7 +176,7 @@
   justify-content: center;
   gap: calc(5 * var(--u));
   border: 1.5px solid theme("colors.neutral.900");
-  border-radius: calc(12 * var(--u));
+  border-radius: 0;
   background: theme("colors.white");
 }
 .depth-trail-row {
@@ -115,7 +215,7 @@
   left: 50%;
   transform: translateX(-50%);
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: 0;
   background: theme("colors.neutral.900");
   color: theme("colors.white");
   font-size: 12px;
@@ -143,7 +243,7 @@
 .depth-chip {
   font-size: 12px;
   padding: 3px 10px;
-  border-radius: 9999px;
+  border-radius: 0;
   border: 1px dashed theme("colors.neutral.300");
   color: theme("colors.neutral.500");
 }
@@ -161,7 +261,7 @@
   flex-shrink: 0;
   height: 28px;
   padding: 0 8px;
-  border-radius: 9px;
+  border-radius: 0;
 }
 .depth-level .depth-trail-name {
   display: none;
@@ -214,7 +314,7 @@
   width: 1px;
   height: auto;
   margin: var(--line-narrow-top) 0 var(--line-narrow-bottom) 7.5px;
-  background: #d4d4d4;
+  background: rgb(var(--grey-300));
   pointer-events: none;
 }
 .timeline-rail {
@@ -229,9 +329,9 @@
   width: 11px;
   height: 11px;
   border-radius: 9999px;
-  border: 3px solid #fff;
-  background: #171717;
-  box-shadow: 0 0 0 1px #d4d4d4;
+  border: 3px solid rgb(var(--paper-rgb));
+  background: rgb(var(--grey-900));
+  box-shadow: 0 0 0 1px rgb(var(--grey-300));
 }
 .timeline-tick {
   position: absolute;
@@ -239,7 +339,7 @@
   left: -10px;
   width: 10px;
   height: 1px;
-  background: #d4d4d4;
+  background: rgb(var(--grey-300));
 }
 /* A tile coming back from its card gets its dot back once it's nearly in
    place, rather than the dot waiting there for it */
@@ -274,7 +374,7 @@
   gap: 10px;
   font-size: 13px;
   line-height: 18px;
-  color: #737373;
+  color: rgb(var(--grey-500));
 }
 .timeline > li[data-open] > .timeline-mark {
   left: 2.5px;
@@ -285,8 +385,8 @@
   height: 11px;
   margin-top: 3.5px;
   border-radius: 9999px;
-  border: 2px solid #a3a3a3;
-  background: #fff;
+  border: 2px solid rgb(var(--grey-400));
+  background: rgb(var(--paper-rgb));
 }
 
 /* Following a skill (see ExperienceBoard): the jobs that didn't use it
@@ -302,12 +402,12 @@
   opacity: 0.35;
 }
 .thread-logo {
-  border-radius: 3px;
+  border-radius: 0;
   transition: opacity 150ms ease;
 }
 .thread-logo[data-lit] {
   opacity: 1;
-  outline: 1.5px solid #171717;
+  outline: 1.5px solid rgb(var(--grey-900));
   outline-offset: 3px;
 }
 @keyframes thread-in {
@@ -321,9 +421,9 @@
   top: -1px;
   white-space: nowrap;
   padding: 2px 8px;
-  border-radius: 6px;
-  background: #171717;
-  color: #fff;
+  border-radius: 0;
+  background: rgb(var(--grey-900));
+  color: rgb(var(--paper-rgb));
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
@@ -338,10 +438,9 @@
   }
 }
 
-/* A closed tile answers the pointer: it lifts a little, its shadow
-   deepens, and its dot grows on the line, so it's clear which dot is whose.
-   The lift uses translate, which the card animation (on transform) leaves
-   alone */
+/* A closed tile answers the pointer like every other tile on the site: its
+   border darkens, and its dot grows on the line, so it's clear which dot is
+   whose */
 .timeline-dot {
   transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -350,26 +449,21 @@
 }
 @media (hover: hover) {
   .timeline > li:not([data-open]) > [data-job] {
-    transition:
-      opacity 200ms ease,
-      translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: opacity 200ms ease;
   }
   .timeline > li:not([data-open]) > [data-job] > [data-flip-fill] {
-    transition: box-shadow 220ms ease;
-  }
-  .timeline > li:not([data-open]) > [data-job]:hover {
-    translate: 0 -4px;
+    transition: outline-color 220ms ease;
+    outline: 1px solid transparent;
+    outline-offset: -1px;
   }
   .timeline > li:not([data-open]) > [data-job]:hover > [data-flip-fill] {
-    box-shadow:
-      0 12px 28px rgba(0, 0, 0, 0.1),
-      0 2px 6px rgba(0, 0, 0, 0.06);
+    outline-color: rgb(var(--grey-500));
   }
   .timeline > li:has(> [data-job]:hover) .timeline-dot {
     transform: scale(1.45);
   }
   .timeline > li:has(> [data-job]:hover) .timeline-tick {
-    background: #737373;
+    background: rgb(var(--grey-500));
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: reduce) {
@@ -381,24 +475,6 @@
 /* The open job card: its company's colour drawn across the top, its logo
    settling in, points and tools that light each other up, and the jobs
    either side at the bottom */
-.job-strip {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 3px;
-  border-radius: 11px 11px 0 0;
-  background: var(--brand);
-  transform-origin: left;
-  pointer-events: none;
-  animation: job-strip 800ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms both;
-}
-@keyframes job-strip {
-  from {
-    transform: scaleX(0);
-  }
-}
 .job-logo-in {
   animation: job-pop 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 330ms both;
 }
@@ -409,7 +485,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .job-strip,
   .job-logo-in {
     animation: none;
   }
@@ -420,10 +495,10 @@
   gap: 14px;
   align-items: flex-start;
   padding: 10px 14px 10px 22px;
-  border-radius: 12px;
+  border-radius: 0;
   font-size: 16px;
   line-height: 1.6;
-  color: #525252;
+  color: rgb(var(--grey-600));
   transition:
     background-color 200ms ease,
     opacity 200ms ease;
@@ -435,15 +510,15 @@
   top: 14px;
   bottom: 14px;
   width: 2px;
-  border-radius: 2px;
-  background: #e5e5e5;
+  border-radius: 0;
+  background: rgb(var(--grey-200));
   transition: background-color 200ms ease;
 }
 .job-point[data-lit] {
-  background: #fafafa;
+  background: rgb(var(--grey-50));
 }
 .job-point[data-lit]::before {
-  background: var(--brand);
+  background: rgb(var(--ink-rgb));
 }
 .job-point[data-dim],
 .job-tool[data-dim] {
@@ -455,9 +530,9 @@
   gap: 11px;
   min-width: 0;
   padding: 9px 11px;
-  border-radius: 12px;
-  border: 1px solid #e5e5e5;
-  background: #fff;
+  border-radius: 0;
+  border: 1px solid rgb(var(--grey-200));
+  background: rgb(var(--paper-rgb));
   transition:
     border-color 200ms ease,
     box-shadow 200ms ease,
@@ -466,8 +541,7 @@
 }
 .job-tool:hover,
 .job-tool[data-lit] {
-  border-color: color-mix(in srgb, var(--brand) 55%, white);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
+  border-color: rgb(var(--grey-500));
   translate: 0 -2px;
 }
 .job-tool-icon {
@@ -477,8 +551,8 @@
   justify-content: center;
   width: 34px;
   height: 34px;
-  border-radius: 9px;
-  background: #f5f5f5;
+  border-radius: 0;
+  background: rgb(var(--grey-100));
 }
 .job-tool-sub {
   display: flex;
@@ -487,7 +561,7 @@
   margin-top: 3px;
   font-size: 12px;
   line-height: 18px;
-  color: #737373;
+  color: rgb(var(--grey-500));
   white-space: nowrap;
 }
 .job-go {
@@ -496,25 +570,25 @@
   gap: 12px;
   padding: 8px 12px;
   margin: -8px;
-  border-radius: 12px;
+  border-radius: 0;
   text-align: left;
   transition: background-color 200ms ease;
 }
 .job-go:hover {
-  background: #f5f5f5;
+  background: rgb(var(--grey-100));
 }
 .job-go small {
   display: block;
   font-size: 12px;
   line-height: 16px;
-  color: #737373;
+  color: rgb(var(--grey-500));
 }
 .job-go strong {
   display: block;
   font-size: 15px;
   line-height: 20px;
   font-weight: 600;
-  color: #171717;
+  color: rgb(var(--grey-900));
 }
 @media (prefers-reduced-motion: reduce) {
   .job-tool:hover,
@@ -600,4 +674,121 @@
   .timeline-tick {
     width: 26px;
   }
+}
+
+/* The Education page (see Schools): a dot for each school beside its tile,
+   joined by a line drawn from one dot to the next. --dot is how far down
+   the tile the dot sits, level with the middle of the logo */
+.school {
+  --dot: 42px;
+  position: relative;
+  padding-left: 30px;
+}
+.school-dot {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: calc(var(--dot) - 5.5px);
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  border: 3px solid rgb(var(--paper-rgb));
+  background: rgb(var(--grey-900));
+  box-shadow: 0 0 0 1px rgb(var(--grey-300));
+}
+.school-line {
+  position: absolute;
+  left: 5px;
+  width: 1px;
+  top: var(--dot);
+  bottom: calc(-1 * (24px + var(--dot)));
+  background: rgb(var(--grey-300));
+  transform-origin: top;
+  animation: school-line 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes school-line {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* The degree I'm doing now: its dot has a soft ring that breathes, and its
+   bar fills to the month I'm in */
+.school[data-current] .school-dot::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 9999px;
+  border: 1px solid rgb(var(--grey-400));
+  animation: school-now 2.4s ease-out infinite;
+}
+@keyframes school-now {
+  from {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+.school-progress {
+  transform-origin: left;
+  animation: school-progress 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 300ms both;
+}
+@keyframes school-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (min-width: 768px) {
+  .school {
+    --dot: 48px;
+    padding-left: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .school-line,
+  .school-progress {
+    animation: none;
+  }
+  .school[data-current] .school-dot::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Resume: the CV's sections as a row of buttons that stays at the top. On a
+   phone the row scrolls sideways, without a scrollbar in the way */
+.cv-bar {
+  scrollbar-width: none;
+  /* Its width comes from the page, not from the buttons in it, so the
+     page doesn't grow to fit them on a phone */
+  contain: inline-size;
+}
+.cv-bar::-webkit-scrollbar {
+  display: none;
+}
+.cv-section {
+  flex: none;
+  white-space: nowrap;
+  padding: 4px 12px;
+  border-radius: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: rgb(var(--grey-600));
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.cv-section:hover {
+  background: rgb(var(--grey-100));
+  color: rgb(var(--grey-900));
+}
+.cv-section[aria-current="true"] {
+  background: rgb(var(--grey-900));
+  color: rgb(var(--paper-rgb));
+}
+.cv-section:focus-visible {
+  outline: 2px solid rgb(var(--ink-rgb));
+  outline-offset: 2px;
 }

@@ -1,9 +1,10 @@
 "use client";
 import { CSSProperties, useCallback, useEffect, useMemo, useState } from "react";
-import { jobMarks, jobs, jobsUsing, skillsAt } from "@/lib/skillData";
+import { slugify } from "@/lib/skillLinks";
 import { MARK, timeline } from "@/lib/timeline";
 import { useCardFlip } from "@/lib/useCardFlip";
 import ExperienceTile, { Mark, Rail } from "./ExperienceTile";
+import { useSite } from "./SiteData";
 
 // A skill being followed across the jobs, and the tile it was picked on
 type Thread = { skill: string; from: string };
@@ -12,10 +13,11 @@ type Thread = { skill: string; from: string };
 // its card in place, like the skills and projects do. My education marks the
 // line where it meets the jobs: the degree I'm doing now, and graduating
 export default function ExperienceBoard() {
-  const titles = useMemo(() => jobs.map((job) => job.title), []);
+  const { jobMarks, jobs, jobsUsing, skillsAt } = useSite();
+  const titles = useMemo(() => jobs.map((job) => job.title), [jobs]);
   const { open, steps, show, step, close, registerFace } = useCardFlip(titles);
   const at = open === null ? null : titles.indexOf(open);
-  const marked = useMemo(() => jobMarks.map((mark) => mark.at), []);
+  const marked = useMemo(() => jobMarks.map((mark) => mark.at), [jobMarks]);
   const { places, rows, below, line } = timeline(jobs.length, at, marked);
   const lead = marked.includes(0);
 
@@ -37,6 +39,25 @@ export default function ExperienceBoard() {
     return () => document.removeEventListener("pointerdown", away, true);
   }, [thread]);
   const usedAt = thread ? jobsUsing(thread.skill).length : 0;
+
+  // A link from elsewhere, like /Experience#syslab-ai on Education, opens
+  // that job's card. The # is cleared after, so a reload starts closed
+  useEffect(() => {
+    const follow = () => {
+      const id = window.location.hash.slice(1);
+      const job = jobs.find((item) => slugify(item.title) === id);
+      if (!job) return;
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
+      show(job.title);
+    };
+    follow();
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, [jobs, show]);
 
   // The job whose card just closed, so its dot waits for the tile to get
   // back before showing (see .timeline-rail[data-back])

@@ -1,15 +1,15 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { slugify } from "@/lib/skillLinks";
-import { certifications } from "@/lib/skillData";
 import type { Links } from "@/lib/skillData";
 import type { Steps } from "@/lib/useCardFlip";
 import ProjectSummary from "./ProjectSummary";
 import SkillDepth from "./SkillDepth";
 import type { Skill } from "./SkillTile";
 import { CardButtons, focusRing, label, Reveal } from "./card";
+import { useSite } from "./SiteData";
 
 export default function SkillCard({
   skill,
@@ -31,7 +31,7 @@ export default function SkillCard({
   let order = 0;
   const next = () => order++;
   const { projects, jobs, related } = links;
-  const certs = certifications.get(skill.name) ?? [];
+  const certs = useSite().certifications.get(skill.name) ?? [];
   // A skill in no project or job, with no certificate, has nothing for the
   // right column, so its words and picture move there next to the logo
   const side = projects.length > 0 || jobs.length > 0 || certs.length > 0;
@@ -57,7 +57,7 @@ export default function SkillCard({
   const about = (
     <>
       <Reveal order={next()}>
-        <h2 className="font-mono font-bold text-3xl break-words">
+        <h2 className="font-mono font-light tracking-tight text-3xl break-words">
           {skill.name}
         </h2>
       </Reveal>
@@ -96,25 +96,13 @@ export default function SkillCard({
                 key={name}
                 type="button"
                 onClick={() => onPick(name)}
-                className={`px-3 py-1 rounded-full border border-neutral-300 bg-white font-mono text-[13px] font-medium text-neutral-800 hover:bg-slate-100 ${focusRing}`}
+                className={`px-3 py-1 border border-neutral-300 bg-white font-mono text-[13px] font-medium text-neutral-800 hover:bg-slate-100 ${focusRing}`}
               >
                 {name}
               </button>
             ))}
           </Reveal>
         </>
-      )}
-      {projects.length > 0 && (
-        <Reveal order={next()}>
-          <Link
-            href={`/Projects?skill=${encodeURIComponent(skill.name)}`}
-            className={`inline-flex items-center px-4 py-2.5 rounded-lg bg-black text-sm text-white hover:bg-neutral-700 ${focusRing}`}
-          >
-            {projects.length === 1
-              ? "See this project on the Projects page"
-              : `See all ${projects.length} projects on the Projects page`}
-          </Link>
-        </Reveal>
       )}
     </>
   );
@@ -156,7 +144,7 @@ export default function SkillCard({
                       : `${projects.length} projects`}
                   </p>
                 </Reveal>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-7">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {projects.map((project) => (
                     <Reveal key={project.title} order={next()}>
                       <Link
@@ -168,6 +156,18 @@ export default function SkillCard({
                     </Reveal>
                   ))}
                 </div>
+                {/* The way to the Projects page sits right under the projects it leads to */}
+                <Reveal order={next()} className="mt-3 mb-7">
+                  <Link
+                    href={`/Projects?skill=${encodeURIComponent(skill.name)}`}
+                    className={`inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-900 ${focusRing}`}
+                  >
+                    {projects.length === 1
+                      ? "See it on the Projects page"
+                      : `See all ${projects.length} on the Projects page`}
+                    <ArrowRight aria-hidden className="w-3.5 h-3.5" />
+                  </Link>
+                </Reveal>
               </>
             )}
             {jobs.length > 0 && (
@@ -191,7 +191,7 @@ export default function SkillCard({
                     <span>
                       <b className="block text-[15px]">{job.title}</b>
                       <span className="text-[13px] text-neutral-500">
-                        {job.positions[0]}, {job.dates.join(" - ")}
+                        {job.positions[0]}, {job.dates.join(" – ")}
                       </span>
                     </span>
                   </Reveal>

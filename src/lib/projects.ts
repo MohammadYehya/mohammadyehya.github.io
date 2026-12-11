@@ -6,7 +6,7 @@ export function when(project: { startDate: string; endDate?: string }) {
   if (project.startDate === "") return "Planning";
   if (!project.endDate || project.endDate === project.startDate)
     return project.startDate;
-  return `${project.startDate} - ${project.endDate}`;
+  return `${project.startDate} – ${project.endDate}`;
 }
 
 // What the button on a project's card says, from where its link goes

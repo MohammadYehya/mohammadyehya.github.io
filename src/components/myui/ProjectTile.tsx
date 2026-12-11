@@ -2,12 +2,12 @@
 import { memo } from "react";
 import Image from "next/image";
 import { slugify } from "@/lib/skillLinks";
-import { skillLogos } from "@/lib/skillData";
 import type { Project } from "@/lib/skillData";
 import type { Steps } from "@/lib/useCardFlip";
 import ProjectCard from "./ProjectCard";
 import ProjectSummary from "./ProjectSummary";
 import { fill, frame, ink, openCard, sizes } from "./card";
+import { useSite } from "./SiteData";
 
 // How many of a project's logos fit along the bottom of its tile
 const SHOWN = 6;
@@ -34,6 +34,7 @@ function ProjectTile({
   onPick: (name: string) => void;
   onStep: (direction: "previous" | "next") => void;
 }) {
+  const { skillLogos } = useSite();
   const { title } = project;
   const marks = {
     "data-flip": title,
@@ -98,9 +99,9 @@ function ProjectTile({
                   key={name}
                   src={skillLogos.get(name)!}
                   alt=""
-                  width={18}
-                  height={18}
-                  className="w-[18px] h-[18px] object-contain opacity-80"
+                  width={20}
+                  height={20}
+                  className="w-5 h-5 object-contain"
                   draggable={false}
                 />
               ))}

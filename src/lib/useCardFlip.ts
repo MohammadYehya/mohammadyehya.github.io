@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { align, Box, lower, measure, play, slidePage, stop } from "./flip";
+import { scrolled as inside, scroller, shown as area } from "./scroller";
 import { neighbours } from "./skillLinks";
 
 // The cards either side of an open one, and which of its buttons to focus
@@ -17,9 +18,6 @@ export type Steps = {
   focus: "close" | "previous" | "next";
 };
 type Focus = Steps["focus"];
-
-const scroller = () =>
-  document.querySelector<HTMLElement>("[data-radix-scroll-area-viewport]");
 
 // One card open at a time on a page of tiles. Opening, closing or stepping
 // slides every tile from where it was to where it ends up. Tiles mark
@@ -110,7 +108,7 @@ export function useCardFlip(names: string[], paused = false) {
     const cut = was !== null && was > bottom + 0.5 ? was - bottom : 0;
     if (cut) viewport.scrollTop = bottom;
     const after = measure(elements);
-    const view = viewport.getBoundingClientRect();
+    const view = area(viewport);
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // How far to scroll: an opened card sits in the middle of the screen
@@ -159,8 +157,8 @@ export function useCardFlip(names: string[], paused = false) {
               name,
             )
           : old;
-      const content = viewport.firstElementChild;
-      if (cut && content instanceof HTMLElement) slidePage(content, cut);
+      const content = inside(viewport);
+      if (cut && content) slidePage(content, cut);
       // Animate what's on screen now or will be once the scroll lands
       const onScreen = (b: Box, offset: number) =>
         b.top + b.height > view.top + offset - 100 &&

@@ -14,8 +14,12 @@ export const square = `flex items-center justify-center w-9 h-9 rounded-lg borde
 // it moves. Kept on one for good, Chrome kept the tile drawn as sharp as the
 // biggest it had been scaled to, so after going through every card the tiles
 // filled its memory and some went blank when the card closed
+// Two or three to a row, filling it edge to edge
 export const sizes =
-  "w-full md:min-w-[49%] md:max-w-[49%] lg:flex-1 lg:min-w-[30%] lg:max-w-[30%]";
+  "w-full md:w-[calc((100%-0.75rem)/2)] lg:w-[calc((100%-1.5rem)/3)]";
+// Skills are two to a row even on a phone
+export const skillSizes =
+  "w-[calc((100%-0.75rem)/2)] lg:w-[calc((100%-1.5rem)/3)]";
 export const ink = "text-neutral-950 dark:text-neutral-50";
 // A tile's background and shadow, and its border on a separate
 // layer above them, both behind the content. Only the border is redrawn
@@ -56,7 +60,9 @@ export function Reveal({
   );
 }
 
-// The arrows to the cards either side and the close button, top right
+// The arrows to the cards either side and the close button, top right. They
+// stay pinned just under the bar while the card scrolls, instead of sliding
+// under it, and never leave the card
 export function CardButtons({
   name,
   kind,
@@ -91,44 +97,49 @@ export function CardButtons({
   }, []);
 
   return (
-    <div
-      style={{ animationDelay: `${REVEAL}ms` }}
-      className="skill-reveal absolute top-3.5 right-3.5 z-10 flex gap-1.5"
-    >
-      {steps && (
-        <>
+    // A layer over the whole card, so the pinned row can't run past its end
+    <div className="absolute inset-0 z-10 pointer-events-none">
+      <div className="card-pin sticky top-0 h-16">
+        <div
+          style={{ animationDelay: `${REVEAL}ms` }}
+          className="skill-reveal absolute top-3.5 right-3.5 flex gap-1.5 pointer-events-auto"
+        >
+          {steps && (
+            <>
+              <button
+                ref={buttons.previous}
+                type="button"
+                onClick={() => onStep("previous")}
+                aria-label={`Previous ${kind}: ${steps.previous}`}
+                title={`${steps.previous} (left arrow)`}
+                className={square}
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                ref={buttons.next}
+                type="button"
+                onClick={() => onStep("next")}
+                aria-label={`Next ${kind}: ${steps.next}`}
+                title={`${steps.next} (right arrow)`}
+                className={square}
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </>
+          )}
           <button
-            ref={buttons.previous}
+            ref={buttons.close}
             type="button"
-            onClick={() => onStep("previous")}
-            aria-label={`Previous ${kind}: ${steps.previous}`}
-            title={`${steps.previous} (left arrow)`}
+            onClick={onClose}
+            aria-label={`Close ${name}`}
+            title="Close (Esc)"
             className={square}
           >
-            <ChevronLeft className="w-4 h-4" />
+            <X className="w-4 h-4" />
           </button>
-          <button
-            ref={buttons.next}
-            type="button"
-            onClick={() => onStep("next")}
-            aria-label={`Next ${kind}: ${steps.next}`}
-            title={`${steps.next} (right arrow)`}
-            className={square}
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </>
-      )}
-      <button
-        ref={buttons.close}
-        type="button"
-        onClick={onClose}
-        aria-label={`Close ${name}`}
-        title="Close (Esc)"
-        className={square}
-      >
-        <X className="w-4 h-4" />
-      </button>
+        </div>
+      </div>
     </div>
   );
 }

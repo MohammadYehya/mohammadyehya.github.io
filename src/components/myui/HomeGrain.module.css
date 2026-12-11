@@ -1,0 +1,200 @@
+/* Home: the words at the left and a soft shape of moving grain on the right, in the frame every page shares */
+.grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.home {
+  --text-role: clamp(1rem, min(1.3vw, 2.3dvh), 1.625rem);
+  --text-about: clamp(0.875rem, min(1.02vw, 1.85dvh), 1.25rem);
+  --text-reading: clamp(2rem, min(3.6vw, 6.4dvh), 5rem);
+  position: relative;
+  z-index: 1;
+  font-size: 16px;
+  line-height: 1.45;
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  column-gap: var(--pad);
+  padding: clamp(12px, 3dvh, 48px) var(--pad) 0;
+}
+.intro {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: var(--pad);
+}
+.name {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--text-name);
+  font-weight: 200;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  overflow-wrap: break-word;
+}
+.last {
+  display: block;
+}
+.role {
+  margin: clamp(8px, 1.6dvh, 20px) 0 0;
+  font-size: var(--text-role);
+  font-weight: 300;
+  color: var(--ink-2);
+}
+.about {
+  margin: auto 0 0;
+  padding-top: clamp(16px, 3dvh, 40px);
+  max-width: 40ch;
+  font-size: var(--text-about);
+  font-weight: 500;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+.readings {
+  display: flex;
+  gap: clamp(20px, 2.6vw, 48px);
+  margin: auto 0 0;
+  padding: clamp(16px, 3dvh, 40px) 0 0;
+  list-style: none;
+}
+.readings a {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-decoration: none;
+}
+.reading {
+  font-size: var(--text-reading);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.unit {
+  max-width: 8em;
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink-2);
+}
+.readings a:hover .unit {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: clamp(16px, 3dvh, 40px);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+.solid,
+.btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.solid:hover {
+  background: transparent;
+  color: var(--ink);
+}
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ink-2);
+}
+.icon:hover {
+  color: var(--ink);
+}
+.home :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* The stage: the space the grain shape sits in */
+.stage {
+  min-height: 0;
+}
+
+/* A laptop: the words take a little more of the width */
+@media (max-width: 75rem) {
+  .home {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+/* A phone: one column that scrolls */
+@media (max-width: 60rem) {
+  .home {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--pad);
+  }
+  .intro {
+    display: contents;
+  }
+  .name {
+    order: 1;
+    --text-name: clamp(2.75rem, 13vw, 4.5rem);
+  }
+  .role {
+    order: 2;
+    --text-role: 1.125rem;
+  }
+  .stage {
+    order: 3;
+    height: 20rem;
+    margin-top: 24px;
+  }
+  .about {
+    order: 4;
+    margin: 0;
+    --text-about: 0.9375rem;
+  }
+  .readings {
+    order: 5;
+    justify-content: space-between;
+    margin: 0;
+  }
+  .links {
+    order: 6;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}

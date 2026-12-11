@@ -1,15 +1,9 @@
 "use client";
 import { useEffect, useRef } from "react";
+import type { Demo } from "@/lib/content";
 import { focusRing } from "./card";
 
-export type Demo = {
-  file: string;
-  poster?: string;
-  alt: string;
-  credit?: { label: string; url: string }[];
-};
-
-const dir = "/data/demos/";
+export type { Demo };
 
 // A short loop of the project at work. Either a video, or an animated svg
 // that has a still copy for people who ask for less motion
@@ -31,12 +25,12 @@ export default function ProjectDemo({ demo }: { demo: Demo }) {
 
   return (
     <figure data-demo className="flex flex-col gap-2">
-      {demo.file.endsWith(".mp4") ? (
+      {/\.mp4(\?|$)/.test(demo.file) ? (
         <div role="img" aria-label={demo.alt} className={shape}>
           <video
             ref={video}
-            src={dir + demo.file}
-            poster={demo.poster && dir + demo.poster}
+            src={demo.file}
+            poster={demo.poster}
             muted
             loop
             playsInline
@@ -48,14 +42,17 @@ export default function ProjectDemo({ demo }: { demo: Demo }) {
       ) : (
         <div className={shape}>
           <picture>
-            <source
-              media="(prefers-reduced-motion: reduce)"
-              srcSet={dir + demo.file.replace(/\.svg$/, "-still.svg")}
-            />
+            {demo.still && (
+              <source
+                media="(prefers-reduced-motion: reduce)"
+                srcSet={demo.still}
+              />
+            )}
             {/* A plain img, as next/image can't swap in the still copy */}
             <img
-              src={dir + demo.file}
+              src={demo.file}
               alt={demo.alt}
+              data-media
               className="absolute inset-0 w-full h-full"
             />
           </picture>

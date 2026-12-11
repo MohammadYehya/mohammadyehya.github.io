@@ -3,12 +3,12 @@ import { memo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { duration, type Mark as MarkData } from "@/lib/career";
-import { skillLogos, skillsAt } from "@/lib/skillData";
 import type { Job } from "@/lib/skillData";
 import type { Steps } from "@/lib/useCardFlip";
 import ExperienceCard from "./ExperienceCard";
 import JobLogo from "./JobLogo";
 import { fill, focusRing, frame, ink } from "./card";
+import { useSite } from "./SiteData";
 
 // How many of a job's skill logos fit along the bottom of its tile
 const SHOWN = 6;
@@ -95,6 +95,7 @@ function ExperienceTile({
   onStep: (direction: "previous" | "next") => void;
   onThread: (skill: string | null, from?: string) => void;
 }) {
+  const { skillLogos, skillsAt } = useSite();
   const { title } = job;
   // A tap on a logo follows its skill instead of opening the card
   const tapped = useRef(false);
@@ -130,7 +131,7 @@ function ExperienceTile({
     );
   }
 
-  const dates = job.dates.join(" - ");
+  const dates = job.dates.join(" – ");
   const time = duration(job.dates[0], job.dates[1]);
   const logos = (skillsAt.get(title) ?? []).filter((name) =>
     skillLogos.has(name),
@@ -187,7 +188,7 @@ function ExperienceTile({
                 {time && (
                   <span
                     data-job-duration
-                    className="hidden md:block shrink-0 whitespace-nowrap text-[13px] leading-[18px] text-neutral-400"
+                    className="hidden md:block shrink-0 whitespace-nowrap text-[13px] leading-[18px] text-neutral-500"
                   >
                     {time}
                   </span>
@@ -196,7 +197,7 @@ function ExperienceTile({
               <span className="md:hidden block text-[13px] leading-[18px] text-neutral-500">
                 <span data-job-dates>{dates}</span>
                 {time && (
-                  <span data-job-duration className="ml-2.5 text-neutral-400">
+                  <span data-job-duration className="ml-2.5 text-neutral-500">
                     {time}
                   </span>
                 )}
