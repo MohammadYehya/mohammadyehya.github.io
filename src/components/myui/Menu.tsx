@@ -72,8 +72,10 @@ export default function Menu({ here }: { here: string }) {
             <Link
               href={p.href}
               aria-current={here === p.href ? "page" : undefined}
-              // Leaving, the sweep carries the open list away with the old page. Staying, it just closes
-              onClick={() => setOpen(false)}
+              // Leaving, the sweep carries the open list away with the old page, so it stays open here until the new
+              // page takes over (the sweep has taken the click). Closing it straight away showed the page under it
+              // for a moment before the sweep's copy of it went up. Staying, or with no sweep, it just closes
+              onClick={(e) => !e.nativeEvent.defaultPrevented && setOpen(false)}
               {...(p.href === "/Resume" && {
                 onPointerEnter: (e: PointerEvent) => e.pointerType === "mouse" && warm(),
                 onFocus: (e: FocusEvent<HTMLElement>) => e.currentTarget.matches(":focus-visible") && warm(),
