@@ -93,7 +93,7 @@ const DOTS_VS =
   HEAD +
   `
 uniform sampler2D state, field; uniform vec2 res, span; uniform int side;
-uniform float amount, alpha;
+uniform float amount, alpha, size;
 out float vA;
 void main() {
   ivec2 ij = ivec2(gl_VertexID % side, gl_VertexID / side);
@@ -101,7 +101,7 @@ void main() {
   float d = texture(field, s.xy / span).r;
   vA = smoothstep(s.z - 0.025, s.z + 0.025, d * amount) * alpha;
   gl_Position = vA > 0.003 ? vec4(s.xy / res * 2.0 - 1.0, 0.0, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
-  gl_PointSize = 1.0;
+  gl_PointSize = floor(size) + (s.w < fract(size) ? 1.0 : 0.0); // whole pixels only, so no grain flickers between sizes
 }`;
 const DOTS_FS =
   HEAD +
@@ -224,6 +224,7 @@ function begin(
     "side",
     "amount",
     "alpha",
+    "size",
     "ink",
   ]);
   gl.useProgram(moveProg);
@@ -363,10 +364,11 @@ function begin(
   };
 
   // The grains themselves: about one for every pixel of the space they move in, each with a fixed chance of
-  // showing (z) and of coming back first after a switch (w)
+  // showing (z) and of being one of the bigger ones on a big screen (w)
   let S = 0,
     cur = 0,
     thin = 1,
+    size = 1,
     seededArea = 0;
   const stateTex: WebGLTexture[] = [],
     stateFbo: WebGLFramebuffer[] = [];
@@ -386,7 +388,13 @@ function begin(
       data[i * 4 + 2] = Math.random();
       data[i * 4 + 3] = Math.random() * 0.999;
     }
-    thin = Math.min(1.8, Math.max(1, (0.95 * area) / (S * S))); // on a big stage there are fewer grains to the pixel, so each shows more readily
+    // On a big stage there are fewer grains to the pixel, so each shows more readily. Past what that can make up for,
+    // some are drawn a pixel bigger: more grains would do it too, but slow down a weaker graphics card
+    const spread = (0.95 * area) / (S * S);
+    thin = Math.min(1.8, Math.max(1, spread));
+    const short = spread / thin,
+      whole = Math.floor(Math.sqrt(Math.max(1, short)));
+    size = whole + Math.max(0, short - whole * whole) / (2 * whole + 1); // 1.25 is a quarter of them at 2px, the rest at 1px
     for (let k = 0; k < 2; k++) {
       stateTex[k] = texture(
         S,
@@ -461,6 +469,7 @@ function begin(
     gl.uniform1i(ud.side, S);
     gl.uniform1f(ud.amount, 0.75 * thin);
     gl.uniform1f(ud.alpha, 0.62);
+    gl.uniform1f(ud.size, size);
     gl.uniform3f(ud.ink, ink[0], ink[1], ink[2]);
     gl.drawArrays(gl.POINTS, 0, S * S);
     gl.disable(gl.BLEND);
