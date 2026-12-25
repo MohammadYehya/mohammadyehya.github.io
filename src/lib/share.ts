@@ -20,7 +20,7 @@ export const about = {
   Projects:
     "What I've built: multi-agent AI tools, computer vision systems, research, web apps, games and a Linux distribution.",
   Experience:
-    "My work as an AI and machine learning engineer at Systems Limited, Imperium Dynamics, Toyota Indus Motor Company, EyeconAI and Syslab.ai, and what I built at each.",
+    "My work as an AI and machine learning engineer at Systems Limited, Imperium Dynamics, EyeconAI and Syslab.ai, and what I built at each.",
   Education:
     "My MSc in Advanced Artificial Intelligence at University College Dublin, my BS in Computer Science from FAST NUCES, and my Microsoft and GitHub certifications.",
   Resume: "My CV, to read on the page or download as a PDF.",

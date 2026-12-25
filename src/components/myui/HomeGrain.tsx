@@ -17,11 +17,15 @@ type Props = {
   linkedin: string;
 };
 
+// The docs fix and the withdrawn paper have cards, but aren't projects I completed
+const counted = (p: { type: string; endDate: string }) =>
+  p.endDate !== "Present" && !/^Open Source|withdrawn/.test(p.type);
+
 // Home's words from the data, and the figures worked out from it
 export function HomeFromData() {
   const { profile, projects, experience } = useSite();
   const figures = [
-    { value: String(projects.filter((p) => p.endDate !== "Present").length), label: "Projects Completed", href: "/Projects" },
+    { value: String(projects.filter(counted).length), label: "Projects Completed", href: "/Projects" },
     { value: `${Math.floor(worked(experience) / 12)}+`, label: "Years of Experience", href: "/Experience" },
     { value: String(experience.length), label: "Organizations worked with", href: "/Experience" },
   ];
