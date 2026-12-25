@@ -189,7 +189,9 @@ function begin(
   moveProg: WebGLProgram,
   dotsProg: WebGLProgram,
 ) {
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Asked for less motion, the grain drifts at half its pace. Windows asks for it whenever its own animations are
+  // off, which people often do for speed, and held still the page looked broken
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const narrow = matchMedia("(max-width: 60rem)");
   const where = (prog: WebGLProgram, names: string[]) =>
     Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(prog, n)]));
@@ -489,7 +491,7 @@ function begin(
       raf = requestAnimationFrame(loop);
       return;
     }
-    const dt = last ? Math.min(0.05, (ms - last) / 1000) : 0;
+    const dt = last ? Math.min(0.05, (ms - last) / 1000) * (calm ? 0.5 : 1) : 0;
     last = ms;
     if (dt > 0) tick(dt);
     dots();
@@ -498,13 +500,13 @@ function begin(
   const run = () => {
     cancelAnimationFrame(raf);
     last = 0;
-    if (!still && seen && !stopped) raf = requestAnimationFrame(loop);
+    if (seen && !stopped) raf = requestAnimationFrame(loop);
   };
 
   measure();
   seed();
-  // Held still, it's drawn once, straight away
-  if (still) {
+  // With less motion there's no opening or sweep to cover the first steps, so they run at once
+  if (calm) {
     warm(60);
     dots();
   }
@@ -514,10 +516,6 @@ function begin(
     const [x0, y0, x1, y1] = m.region,
       area = (x1 - x0) * (y1 - y0);
     if (area > seededArea * 1.5 || area < seededArea / 1.5) seed(); // a much bigger or smaller space gets a fresh spread of grain
-    if (still) {
-      field();
-      dots();
-    }
   });
   ro.observe(frame);
   const io = new IntersectionObserver(([e]) => {
